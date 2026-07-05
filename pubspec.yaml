@@ -1,0 +1,79 @@
+name: laporin_aja
+description: "LaporinAja - aplikasi pelaporan kerusakan fasilitas umum (warga, petugas, admin dinas)."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State management
+  flutter_riverpod: ^2.6.1
+
+  # Navigasi & role routing
+  go_router: ^16.0.0
+
+  # Backend (PostgreSQL + Auth + Storage + Realtime)
+  supabase_flutter: ^2.8.0
+
+  # Peta & lokasi. Hybrid: pakai google_maps_flutter saat GOOGLE_MAPS_API_KEY
+  # tersedia, fallback ke flutter_map/OSM (tanpa API key) - lihat README.
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+  google_maps_flutter: ^2.9.0
+  geolocator: ^14.0.0
+  geocoding: ^4.0.0
+
+  # Foto
+  image_picker: ^1.1.2
+  cached_network_image: ^3.4.1
+
+  # Klasifikasi foto on-device (gratis, tanpa API key) - fallback saat Gemini
+  # tidak tersedia. Lihat AiService.
+  google_mlkit_image_labeling: ^0.14.0
+
+  # Ekspor & bagikan data (admin)
+  share_plus: ^13.2.0
+  path_provider: ^2.1.4
+
+  # Utilitas
+  url_launcher: ^6.3.1
+  intl: ^0.20.2
+  shared_preferences: ^2.3.3
+  uuid: ^4.5.1
+  timeago: ^3.7.0
+  connectivity_plus: ^6.1.0
+  dio: ^5.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.4
+
+flutter:
+  uses-material-design: true
+
+# Ikon launcher: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/icon.png
+  adaptive_icon_background: "#1D9E75"
+  adaptive_icon_foreground: assets/icon/icon_fg.png
+
+# Splash screen native: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/icon/splash.png
+  android_12:
+    color: "#FFFFFF"
+    image: assets/icon/splash.png
+  ios: false

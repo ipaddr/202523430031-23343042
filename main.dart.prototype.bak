@@ -1,0 +1,4232 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'LaporinAja',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        fontFamily: 'Plus Jakarta Sans',
+        scaffoldBackgroundColor: AppColors.background,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          primary: AppColors.primary,
+          surface: AppColors.surface,
+        ),
+        appBarTheme: const AppBarTheme(
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: false,
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+        ),
+      ),
+      home: const SplashScreen(),
+    );
+  }
+}
+
+class AppColors {
+  static const primary = Color(0xFF1D9E75);
+  static const primaryDark = Color(0xFF0F6E56);
+  static const primaryLight = Color(0xFFE1F5EE);
+  static const primaryMuted = Color(0xFF9FE1CB);
+  static const warning = Color(0xFFEF9F27);
+  static const warningLight = Color(0xFFFAEEDA);
+  static const danger = Color(0xFFE24B4A);
+  static const dangerLight = Color(0xFFFCEBEB);
+  static const purple = Color(0xFF7F77DD);
+  static const purpleLight = Color(0xFFEEEDFE);
+  static const info = Color(0xFF3E7BC0);
+  static const infoLight = Color(0xFFE4EEF7);
+  static const background = Color(0xFFF5F5F0);
+  static const surface = Color(0xFFFFFFFF);
+  static const border = Color(0xFFD3D1C7);
+  static const textPrimary = Color(0xFF2C2C2A);
+  static const textSecondary = Color(0xFF888780);
+  static const textTertiary = Color(0xFFB4B2A9);
+  static const softBorder = Color(0xFFECEAE2);
+}
+
+class ReportCategory {
+  const ReportCategory({
+    required this.name,
+    required this.icon,
+    required this.color,
+    required this.background,
+  });
+
+  final String name;
+  final IconData icon;
+  final Color color;
+  final Color background;
+}
+
+class ReportStatus {
+  const ReportStatus({
+    required this.label,
+    required this.background,
+    required this.color,
+  });
+
+  final String label;
+  final Color background;
+  final Color color;
+}
+
+class Report {
+  const Report({
+    required this.title,
+    required this.category,
+    required this.status,
+    required this.address,
+    required this.upvotes,
+    required this.time,
+    required this.progress,
+    required this.stepLabel,
+  });
+
+  final String title;
+  final ReportCategory category;
+  final ReportStatus status;
+  final String address;
+  final int upvotes;
+  final String time;
+  final double progress;
+  final String stepLabel;
+}
+
+class TimelineStep {
+  const TimelineStep({
+    required this.title,
+    required this.description,
+    required this.time,
+    required this.state,
+  });
+
+  final String title;
+  final String description;
+  final String time;
+  final TimelineState state;
+}
+
+enum TimelineState { done, active, idle }
+
+const categoryRoad = ReportCategory(
+  name: 'Jalan Rusak',
+  icon: Icons.add_road,
+  color: AppColors.danger,
+  background: AppColors.dangerLight,
+);
+
+const categoryLamp = ReportCategory(
+  name: 'Lampu Jalan',
+  icon: Icons.lightbulb_outline,
+  color: AppColors.warning,
+  background: AppColors.warningLight,
+);
+
+const categoryDrain = ReportCategory(
+  name: 'Drainase',
+  icon: Icons.water_drop_outlined,
+  color: AppColors.primary,
+  background: AppColors.primaryLight,
+);
+
+const categoryTrash = ReportCategory(
+  name: 'Sampah',
+  icon: Icons.delete_outline,
+  color: AppColors.purple,
+  background: AppColors.purpleLight,
+);
+
+const categoryPark = ReportCategory(
+  name: 'Taman',
+  icon: Icons.park_outlined,
+  color: Color(0xFF3B6D11),
+  background: Color(0xFFE9F0DC),
+);
+
+const categoryOther = ReportCategory(
+  name: 'Lainnya',
+  icon: Icons.push_pin_outlined,
+  color: AppColors.textSecondary,
+  background: Color(0xFFEFEEE8),
+);
+
+const categories = [
+  categoryRoad,
+  categoryLamp,
+  categoryDrain,
+  categoryTrash,
+  categoryPark,
+  categoryOther,
+];
+
+const statusNew = ReportStatus(
+  label: 'Baru',
+  background: AppColors.dangerLight,
+  color: Color(0xFFB93A39),
+);
+
+const statusVerified = ReportStatus(
+  label: 'Diverifikasi',
+  background: AppColors.purpleLight,
+  color: Color(0xFF5B53C4),
+);
+
+const statusAssigned = ReportStatus(
+  label: 'Ditugaskan',
+  background: AppColors.infoLight,
+  color: Color(0xFF2F6AA8),
+);
+
+const statusWorking = ReportStatus(
+  label: 'Dikerjakan',
+  background: AppColors.warningLight,
+  color: Color(0xFFA9690D),
+);
+
+const statusPending = ReportStatus(
+  label: 'Menunggu verifikasi',
+  background: Color(0xFFF1F0FD),
+  color: Color(0xFF6B63CE),
+);
+
+const statusDone = ReportStatus(
+  label: 'Selesai',
+  background: AppColors.primaryLight,
+  color: AppColors.primaryDark,
+);
+
+const nearbyReports = [
+  Report(
+    title: 'Jalan berlubang besar depan SDN 3',
+    category: categoryRoad,
+    status: statusNew,
+    address: 'Jl. Kenanga No. 12, Sukamaju',
+    upvotes: 24,
+    time: '10 mnt lalu',
+    progress: .14,
+    stepLabel: 'Menunggu verifikasi',
+  ),
+  Report(
+    title: 'Lampu PJU mati total',
+    category: categoryLamp,
+    status: statusWorking,
+    address: 'Jl. Merdeka Raya, dekat pasar',
+    upvotes: 18,
+    time: '2 jam lalu',
+    progress: .62,
+    stepLabel: 'Progres petugas 50%',
+  ),
+  Report(
+    title: 'Drainase tersumbat, air meluap',
+    category: categoryDrain,
+    status: statusVerified,
+    address: 'Gg. Melati III, RT 04/RW 02',
+    upvotes: 31,
+    time: '5 jam lalu',
+    progress: .35,
+    stepLabel: 'Diteruskan ke dinas',
+  ),
+  Report(
+    title: 'Pohon tumbang menutup trotoar',
+    category: categoryPark,
+    status: statusAssigned,
+    address: 'Taman Cempaka, pintu barat',
+    upvotes: 9,
+    time: '7 jam lalu',
+    progress: .48,
+    stepLabel: 'Petugas ditugaskan',
+  ),
+];
+
+const myReports = [
+  Report(
+    title: 'Jalan berlubang besar depan SDN 3',
+    category: categoryRoad,
+    status: statusNew,
+    address: 'Jl. Kenanga No. 12, Sukamaju',
+    upvotes: 24,
+    time: '2 jam lalu',
+    progress: .14,
+    stepLabel: 'Langkah 1/4 - Menunggu verifikasi',
+  ),
+  Report(
+    title: 'Lampu PJU mati total',
+    category: categoryLamp,
+    status: statusWorking,
+    address: 'Jl. Merdeka Raya, dekat pasar',
+    upvotes: 18,
+    time: 'Kemarin',
+    progress: .62,
+    stepLabel: 'Langkah 3/4 - Progres petugas 50%',
+  ),
+  Report(
+    title: 'Sampah menumpuk di lahan kosong',
+    category: categoryTrash,
+    status: statusPending,
+    address: 'Jl. Anggrek, samping minimarket',
+    upvotes: 12,
+    time: '2 hari lalu',
+    progress: .88,
+    stepLabel: 'Langkah 4/4 - Konfirmasi hasil',
+  ),
+  Report(
+    title: 'Drainase tersumbat depan ruko',
+    category: categoryDrain,
+    status: statusDone,
+    address: 'Ruko Melati, blok B',
+    upvotes: 31,
+    time: '28 Jun',
+    progress: 1,
+    stepLabel: 'Selesai - hasil terkonfirmasi',
+  ),
+];
+
+const reportTimeline = [
+  TimelineStep(
+    title: 'Laporan diterima',
+    description: 'Masuk ke sistem dan mendapat nomor laporan',
+    time: '12 Jun, 14.20',
+    state: TimelineState.done,
+  ),
+  TimelineStep(
+    title: 'Diverifikasi dan diteruskan',
+    description: 'Ke Dinas PUPR Kota Bandung, bidang penerangan jalan',
+    time: '12 Jun, 16.05',
+    state: TimelineState.done,
+  ),
+  TimelineStep(
+    title: 'Petugas ditugaskan',
+    description: 'Tim CV Karya Terang menerima tugas',
+    time: '13 Jun, 08.30',
+    state: TimelineState.done,
+  ),
+  TimelineStep(
+    title: 'Sedang dikerjakan',
+    description: 'Progres 50%, penggantian armatur dan kabel',
+    time: 'Hari ini, 09.12',
+    state: TimelineState.active,
+  ),
+  TimelineStep(
+    title: 'Selesai dan konfirmasi warga',
+    description: 'Kamu akan diminta mengonfirmasi hasil perbaikan',
+    time: '',
+    state: TimelineState.idle,
+  ),
+];
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(const Duration(milliseconds: 1100), () {
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const OnboardingScreen()),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.primary, Color(0xFF158163)],
+          ),
+        ),
+        child: Stack(
+          children: [
+            const Positioned(
+              top: -90,
+              right: -120,
+              child: _SoftCircle(size: 340),
+            ),
+            const Positioned(
+              bottom: -70,
+              left: -100,
+              child: _SoftCircle(size: 260),
+            ),
+            SafeArea(
+              child: Column(
+                children: [
+                  const _MockStatusBar(light: true),
+                  const Spacer(),
+                  Container(
+                    width: 86,
+                    height: 86,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 34,
+                          offset: Offset(0, 14),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.campaign_outlined,
+                      size: 46,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'LaporinAja',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Lapor kerusakan fasilitas umum,\npantau sampai beres.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.primaryMuted,
+                      fontSize: 12.5,
+                      height: 1.5,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const Spacer(),
+                  const _LoadingDots(),
+                  const SizedBox(height: 18),
+                  Text(
+                    'v1.0 - MVP',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: .55),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 64),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SoftCircle extends StatelessWidget {
+  const _SoftCircle({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: .05),
+      ),
+    );
+  }
+}
+
+class _LoadingDots extends StatelessWidget {
+  const _LoadingDots();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(3, (index) {
+        return Container(
+          width: 7,
+          height: 7,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
+
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  final _controller = PageController();
+  int _page = 0;
+
+  static const _slides = [
+    _OnboardingData(
+      icon: Icons.photo_camera_outlined,
+      chipIcon: Icons.auto_awesome,
+      chipLabel: 'AI: Jalan Rusak 92%',
+      chipColor: AppColors.purple,
+      chipBackground: AppColors.purpleLight,
+      title: 'Potret, kirim, beres',
+      description:
+          'Temukan kerusakan fasilitas umum? Cukup foto, lokasi terdeteksi otomatis dan AI meneruskannya ke dinas yang tepat.',
+      cta: 'Lanjut',
+    ),
+    _OnboardingData(
+      icon: Icons.location_on_outlined,
+      chipIcon: Icons.autorenew,
+      chipLabel: 'Dikerjakan 50%',
+      chipColor: AppColors.warning,
+      chipBackground: AppColors.warningLight,
+      title: 'Pantau sampai tuntas',
+      description:
+          'Ikuti laporanmu lewat peta dan timeline status, dari diterima, dikerjakan, sampai selesai diperbaiki.',
+      cta: 'Lanjut',
+    ),
+    _OnboardingData(
+      icon: Icons.notifications_none,
+      chipIcon: Icons.check,
+      chipLabel: 'Perbaikan selesai',
+      chipColor: AppColors.primaryDark,
+      chipBackground: AppColors.primaryLight,
+      title: 'Kabar langsung ke genggaman',
+      description:
+          'Dapat notifikasi tiap ada perkembangan, lalu konfirmasi hasilnya. Suaramu yang menutup laporan.',
+      cta: 'Mulai sekarang',
+    ),
+  ];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _continue() {
+    if (_page == _slides.length - 1) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
+      );
+      return;
+    }
+    _controller.nextPage(
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            const _MockStatusBar(),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const _BrandMark(),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pushReplacement(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AuthScreen(),
+                      ),
+                    ),
+                    child: Text(
+                      _page == _slides.length - 1 ? 'Masuk' : 'Lewati',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: PageView.builder(
+                controller: _controller,
+                onPageChanged: (value) => setState(() => _page = value),
+                itemCount: _slides.length,
+                itemBuilder: (context, index) {
+                  return _OnboardingSlide(data: _slides[index]);
+                },
+              ),
+            ),
+            _PageDots(length: _slides.length, selected: _page),
+            const SizedBox(height: 18),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
+              child: FilledButton(
+                onPressed: _continue,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: Text(_slides[_page].cta),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OnboardingData {
+  const _OnboardingData({
+    required this.icon,
+    required this.chipIcon,
+    required this.chipLabel,
+    required this.chipColor,
+    required this.chipBackground,
+    required this.title,
+    required this.description,
+    required this.cta,
+  });
+
+  final IconData icon;
+  final IconData chipIcon;
+  final String chipLabel;
+  final Color chipColor;
+  final Color chipBackground;
+  final String title;
+  final String description;
+  final String cta;
+}
+
+class _OnboardingSlide extends StatelessWidget {
+  const _OnboardingSlide({required this.data});
+
+  final _OnboardingData data;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(28, 10, 28, 0),
+      child: Column(
+        children: [
+          const Spacer(),
+          SizedBox(
+            width: 230,
+            height: 230,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryLight,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 22,
+                  right: 4,
+                  child: _MiniPin(
+                    color: AppColors.warning,
+                    icon: Icons.lightbulb_outline,
+                  ),
+                ),
+                Positioned(
+                  bottom: 28,
+                  left: 2,
+                  child: _MiniPin(
+                    color: AppColors.danger,
+                    icon: Icons.add_road,
+                  ),
+                ),
+                Center(
+                  child: Container(
+                    width: 132,
+                    height: 132,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(32),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x1F000000),
+                          blurRadius: 32,
+                          offset: Offset(0, 16),
+                        ),
+                      ],
+                    ),
+                    child: Icon(data.icon, size: 62, color: AppColors.primary),
+                  ),
+                ),
+                Positioned(
+                  left: 18,
+                  right: 18,
+                  bottom: -2,
+                  child: _InfoPill(
+                    icon: data.chipIcon,
+                    label: data.chipLabel,
+                    color: data.chipColor,
+                    background: data.chipBackground,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 58),
+          Text(
+            data.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            data.description,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 13.5,
+              height: 1.55,
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const Spacer(),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniPin extends StatelessWidget {
+  const _MiniPin({required this.color, required this.icon});
+
+  final Color color;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x26000000),
+            blurRadius: 14,
+            offset: Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Icon(icon, size: 18, color: Colors.white),
+    );
+  }
+}
+
+class AuthScreen extends StatefulWidget {
+  const AuthScreen({super.key});
+
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  int _tab = 0;
+  bool _obscure = true;
+
+  void _enterApp() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const CitizenShell()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _MockStatusBar(),
+              const SizedBox(height: 20),
+              const _BrandMark(),
+              const SizedBox(height: 28),
+              Text(
+                _tab == 0 ? 'Masuk ke akunmu' : 'Daftar akun warga',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Laporkan fasilitas umum dan pantau progresnya dari satu aplikasi.',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13.5,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 22),
+              _SegmentedTabs(
+                labels: const ['Masuk', 'Daftar'],
+                selected: _tab,
+                onChanged: (value) => setState(() => _tab = value),
+              ),
+              const SizedBox(height: 18),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: _tab == 0
+                    ? _LoginForm(
+                        key: const ValueKey('login'),
+                        obscure: _obscure,
+                        onToggleObscure: () =>
+                            setState(() => _obscure = !_obscure),
+                        onSubmit: _enterApp,
+                      )
+                    : _RegisterForm(
+                        key: const ValueKey('register'),
+                        obscure: _obscure,
+                        onToggleObscure: () =>
+                            setState(() => _obscure = !_obscure),
+                        onSubmit: _enterApp,
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoginForm extends StatelessWidget {
+  const _LoginForm({
+    super.key,
+    required this.obscure,
+    required this.onToggleObscure,
+    required this.onSubmit,
+  });
+
+  final bool obscure;
+  final VoidCallback onToggleObscure;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return _AuthPanel(
+      children: [
+        const _PhoneField(),
+        _PasswordField(obscure: obscure, onToggle: onToggleObscure),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () {},
+            child: const Text('Lupa password?'),
+          ),
+        ),
+        _PrimaryButton(label: 'Masuk', onPressed: onSubmit),
+        const _OrDivider(),
+        _OutlineActionButton(
+          icon: Icons.g_mobiledata,
+          label: 'Masuk dengan Google',
+          onPressed: onSubmit,
+        ),
+        const _PrivacyNote(),
+      ],
+    );
+  }
+}
+
+class _RegisterForm extends StatelessWidget {
+  const _RegisterForm({
+    super.key,
+    required this.obscure,
+    required this.onToggleObscure,
+    required this.onSubmit,
+  });
+
+  final bool obscure;
+  final VoidCallback onToggleObscure;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return _AuthPanel(
+      children: [
+        const _TextInput(
+          label: 'Nama lengkap',
+          hint: 'Andi Saputra',
+          icon: Icons.person_outline,
+        ),
+        const _PhoneField(),
+        _PasswordField(obscure: obscure, onToggle: onToggleObscure),
+        _PrimaryButton(label: 'Daftar dan masuk', onPressed: onSubmit),
+        const _PrivacyNote(),
+      ],
+    );
+  }
+}
+
+class _AuthPanel extends StatelessWidget {
+  const _AuthPanel({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.softBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final child in children) ...[
+            child,
+            if (child != children.last) const SizedBox(height: 12),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class CitizenShell extends StatefulWidget {
+  const CitizenShell({super.key});
+
+  @override
+  State<CitizenShell> createState() => _CitizenShellState();
+}
+
+class _CitizenShellState extends State<CitizenShell> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      HomePage(onOpenReports: () => setState(() => _selected = 2)),
+      const MapPage(),
+      const MyReportsPage(),
+      const ProfilePage(),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(index: _selected, children: pages),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selected,
+        onDestinationSelected: (value) => setState(() => _selected = value),
+        height: 70,
+        backgroundColor: AppColors.surface,
+        indicatorColor: AppColors.primaryLight,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Beranda',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map),
+            label: 'Peta',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.assignment_outlined),
+            selectedIcon: Icon(Icons.assignment),
+            label: 'Laporan',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profil',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key, required this.onOpenReports});
+
+  final VoidCallback onOpenReports;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const _MockStatusBar(),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Halo, Andi',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Kel. Sukamaju, Kota Bandung',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      _NotificationButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const NotificationsScreen(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _StatCard(
+                          icon: Icons.assignment_outlined,
+                          value: '12',
+                          label: 'Laporan saya',
+                          color: AppColors.primary,
+                          onTap: onOpenReports,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: _StatCard(
+                          icon: Icons.autorenew,
+                          value: '3',
+                          label: 'Sedang diproses',
+                          color: AppColors.warning,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  const _SectionHeader(title: 'Kategori sekitar'),
+                  const SizedBox(height: 10),
+                ],
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: _CategoryStrip()),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const _SectionHeader(title: 'Terbaru di sekitarmu'),
+                  TextButton(
+                    onPressed: () {},
+                    child: const Text('Lihat semua'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            sliver: SliverList.separated(
+              itemBuilder: (context, index) {
+                final report = nearbyReports[index];
+                return ReportCard(
+                  report: report,
+                  onTap: () => _openDetail(context, report),
+                );
+              },
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemCount: nearbyReports.length,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class NotificationsScreen extends StatelessWidget {
+  const NotificationsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final today = [
+      const _NotificationItem(
+        icon: Icons.autorenew,
+        iconColor: AppColors.warning,
+        iconBackground: AppColors.warningLight,
+        title: 'Laporanmu mulai dikerjakan',
+        description:
+            'Lampu PJU mati total, petugas CV Karya Terang mulai bekerja di lokasi.',
+        time: '09.12',
+        highlighted: true,
+      ),
+      const _NotificationItem(
+        icon: Icons.done_all,
+        iconColor: AppColors.purple,
+        iconBackground: AppColors.purpleLight,
+        title: 'Menunggu konfirmasimu',
+        description:
+            'Perbaikan Sampah menumpuk di lahan kosong dilaporkan selesai.',
+        time: '08.30',
+        actionLabel: 'Konfirmasi',
+        highlighted: true,
+      ),
+    ];
+    final yesterday = [
+      const _NotificationItem(
+        icon: Icons.verified_outlined,
+        iconColor: AppColors.primaryDark,
+        iconBackground: AppColors.primaryLight,
+        title: 'Laporan diverifikasi',
+        description:
+            'Jalan berlubang besar depan SDN 3 diteruskan ke Dinas PUPR Kota Bandung.',
+        time: 'Kemarin, 16.05',
+      ),
+      const _NotificationItem(
+        icon: Icons.arrow_upward,
+        iconColor: AppColors.textSecondary,
+        iconBackground: Color(0xFFF1EFE8),
+        title: '12 warga mendukung laporanmu',
+        description:
+            'Lampu PJU mati total naik prioritas berkat dukungan warga sekitar.',
+        time: 'Kemarin, 11.40',
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Notifikasi',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+        children: [
+          const _SectionLabel(label: 'Hari ini'),
+          const SizedBox(height: 10),
+          ...today,
+          const SizedBox(height: 22),
+          const _SectionLabel(label: 'Kemarin'),
+          const SizedBox(height: 10),
+          ...yesterday,
+        ],
+      ),
+    );
+  }
+}
+
+class _NotificationItem extends StatelessWidget {
+  const _NotificationItem({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBackground,
+    required this.title,
+    required this.description,
+    required this.time,
+    this.actionLabel,
+    this.highlighted = false,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBackground;
+  final String title;
+  final String description;
+  final String time;
+  final String? actionLabel;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: highlighted ? const Color(0xFFF0F7F3) : AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.softBorder),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              _IconBox(
+                icon: icon,
+                color: iconColor,
+                background: iconBackground,
+              ),
+              if (highlighted)
+                Positioned(
+                  right: -2,
+                  top: -2,
+                  child: Container(
+                    width: 9,
+                    height: 9,
+                    decoration: const BoxDecoration(
+                      color: AppColors.danger,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11.5,
+                    height: 1.4,
+                  ),
+                ),
+                if (actionLabel != null) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 32,
+                    child: OutlinedButton(
+                      onPressed: () {},
+                      child: Text(actionLabel!),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            time,
+            style: const TextStyle(
+              color: AppColors.textTertiary,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class MapPage extends StatelessWidget {
+  const MapPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: Stack(
+        children: [
+          ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                child: Column(
+                  children: [
+                    const _MockStatusBar(),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _SearchBox(
+                            hint: 'Cari lokasi atau laporan',
+                            onTap: () {},
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        IconButton.filled(
+                          style: IconButton.styleFrom(
+                            backgroundColor: AppColors.surface,
+                            foregroundColor: AppColors.primaryDark,
+                          ),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const LocationPermissionScreen(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.my_location_outlined),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
+              const _MapPreview(),
+              const SizedBox(height: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const _SectionHeader(title: 'Di sekitar kamu'),
+                    TextButton(onPressed: () {}, child: const Text('Filter')),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 98),
+                child: Column(
+                  children: [
+                    for (final report in nearbyReports.take(2)) ...[
+                      ReportCard(
+                        report: report,
+                        compact: true,
+                        onTap: () => _openDetail(context, report),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Positioned(
+            right: 20,
+            bottom: 24,
+            child: FloatingActionButton(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CreateReportFlow(),
+                ),
+              ),
+              child: const Icon(Icons.add),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MapPreview extends StatelessWidget {
+  const _MapPreview();
+
+  @override
+  Widget build(BuildContext context) {
+    final pins = [
+      _MapPinData(.32, .36, AppColors.danger, Icons.add_road, true),
+      _MapPinData(.64, .27, AppColors.warning, Icons.lightbulb_outline, false),
+      _MapPinData(
+        .78,
+        .46,
+        AppColors.warning,
+        Icons.water_drop_outlined,
+        false,
+      ),
+      _MapPinData(.20, .55, AppColors.primary, Icons.delete_outline, false),
+      _MapPinData(.50, .60, AppColors.danger, Icons.park_outlined, false),
+      _MapPinData(.85, .64, AppColors.primary, Icons.check, false),
+    ];
+
+    return Container(
+      height: 390,
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.softBorder),
+        color: const Color(0xFFE7E5DC),
+      ),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: _FauxMap()),
+          Positioned(
+            left: 14,
+            top: 14,
+            right: 14,
+            child: Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                _DarkChip(label: 'Semua', selected: true),
+                _DarkChip(label: 'Jalan'),
+                _DarkChip(label: 'Lampu'),
+                _DarkChip(label: 'Drainase'),
+              ],
+            ),
+          ),
+          for (final pin in pins)
+            Positioned(
+              left: 20 + (335 * pin.x) - (pin.selected ? 17 : 13),
+              top: 62 + (210 * pin.y),
+              child: _MapPin(pin: pin),
+            ),
+          Positioned(
+            left: 14,
+            right: 14,
+            bottom: 14,
+            child: _MapBottomCard(
+              report: nearbyReports.first,
+              onTap: () => _openDetail(context, nearbyReports.first),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FauxMap extends StatelessWidget {
+  const _FauxMap();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(painter: _MapPainter(), child: Container());
+  }
+}
+
+class _MapPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final parkPaint = Paint()..color = const Color(0xFFDDE8D1);
+    final waterPaint = Paint()..color = const Color(0xFFD6E7EA);
+    final roadPaint = Paint()
+      ..color = Colors.white.withValues(alpha: .84)
+      ..strokeWidth = 18
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final minorRoadPaint = Paint()
+      ..color = Colors.white.withValues(alpha: .58)
+      ..strokeWidth = 8
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawCircle(
+      Offset(size.width * .17, size.height * .25),
+      70,
+      parkPaint,
+    );
+    canvas.drawOval(
+      Rect.fromLTWH(size.width * .66, size.height * .10, 120, 95),
+      waterPaint,
+    );
+
+    final mainRoad = Path()
+      ..moveTo(-20, size.height * .38)
+      ..cubicTo(
+        size.width * .25,
+        size.height * .26,
+        size.width * .52,
+        size.height * .60,
+        size.width + 20,
+        size.height * .44,
+      );
+    canvas.drawPath(mainRoad, roadPaint);
+
+    final roadTwo = Path()
+      ..moveTo(size.width * .10, -20)
+      ..lineTo(size.width * .32, size.height + 20);
+    canvas.drawPath(roadTwo, minorRoadPaint);
+
+    final roadThree = Path()
+      ..moveTo(size.width * .78, -10)
+      ..lineTo(size.width * .56, size.height + 20);
+    canvas.drawPath(roadThree, minorRoadPaint);
+
+    final roadFour = Path()
+      ..moveTo(-10, size.height * .70)
+      ..lineTo(size.width + 10, size.height * .62);
+    canvas.drawPath(roadFour, minorRoadPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _MapPinData {
+  const _MapPinData(this.x, this.y, this.color, this.icon, this.selected);
+
+  final double x;
+  final double y;
+  final Color color;
+  final IconData icon;
+  final bool selected;
+}
+
+class _MapPin extends StatelessWidget {
+  const _MapPin({required this.pin});
+
+  final _MapPinData pin;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = pin.selected ? 34.0 : 26.0;
+    return Column(
+      children: [
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: pin.color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Colors.white,
+              width: pin.selected ? 4 : 2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: pin.selected ? .28 : .18),
+                blurRadius: pin.selected ? 24 : 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Icon(
+            pin.icon,
+            size: pin.selected ? 16 : 13,
+            color: Colors.white,
+          ),
+        ),
+        Transform.rotate(
+          angle: .78,
+          child: Container(
+            width: 8,
+            height: 8,
+            margin: const EdgeInsets.only(top: -5),
+            decoration: BoxDecoration(
+              color: pin.color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MapBottomCard extends StatelessWidget {
+  const _MapBottomCard({required this.report, required this.onTap});
+
+  final Report report;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              _IconBox(
+                icon: report.category.icon,
+                color: report.category.color,
+                background: report.category.background,
+                size: 46,
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            report.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        StatusBadge(status: report.status),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      report.address,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.arrow_upward,
+                          size: 13,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${report.upvotes} dukungan',
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const Icon(
+                          Icons.access_time,
+                          size: 13,
+                          color: AppColors.textTertiary,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          report.time,
+                          style: const TextStyle(
+                            color: AppColors.textTertiary,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LocationPermissionScreen extends StatelessWidget {
+  const LocationPermissionScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 36),
+          child: Column(
+            children: [
+              const Spacer(),
+              Container(
+                width: 118,
+                height: 118,
+                decoration: BoxDecoration(
+                  color: AppColors.dangerLight,
+                  borderRadius: BorderRadius.circular(32),
+                ),
+                child: const Icon(
+                  Icons.location_off_outlined,
+                  color: AppColors.danger,
+                  size: 58,
+                ),
+              ),
+              const SizedBox(height: 22),
+              const Text(
+                'Izin lokasi belum aktif',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Aktifkan lokasi agar peta dapat menampilkan laporan terdekat dan mengisi titik laporan otomatis.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13.5,
+                  height: 1.5,
+                ),
+              ),
+              const Spacer(),
+              _PrimaryButton(
+                label: 'Aktifkan lokasi',
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Nanti saja'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class MyReportsPage extends StatelessWidget {
+  const MyReportsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+            child: Column(
+              children: [
+                const _MockStatusBar(),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Laporan Saya',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () {},
+                      icon: const Icon(Icons.search),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Row(
+                  children: [
+                    _FilterTab(label: 'Semua', count: '4', selected: true),
+                    SizedBox(width: 7),
+                    _FilterTab(label: 'Proses', count: '3'),
+                    SizedBox(width: 7),
+                    _FilterTab(label: 'Selesai', count: '1'),
+                  ],
+                ),
+                const SizedBox(height: 14),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              itemBuilder: (context, index) {
+                final report = myReports[index];
+                return ReportCard(
+                  report: report,
+                  showProgress: true,
+                  onTap: () => _openDetail(context, report),
+                );
+              },
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemCount: myReports.length,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ReportDetailScreen extends StatefulWidget {
+  const ReportDetailScreen({super.key, required this.report});
+
+  final Report report;
+
+  @override
+  State<ReportDetailScreen> createState() => _ReportDetailScreenState();
+}
+
+class _ReportDetailScreenState extends State<ReportDetailScreen> {
+  bool _voted = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final report = widget.report;
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 260,
+            backgroundColor: AppColors.background,
+            flexibleSpace: FlexibleSpaceBar(
+              background: _ReportHero(report: report),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+            sliver: SliverList.list(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        report.title,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    StatusBadge(status: report.status),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _MetaRow(icon: Icons.place_outlined, text: report.address),
+                const SizedBox(height: 6),
+                const _MetaRow(
+                  icon: Icons.access_time,
+                  text: 'Dilaporkan 12 Jun, 14.20 - tidak anonim',
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => setState(() => _voted = !_voted),
+                        icon: Icon(
+                          _voted ? Icons.arrow_circle_up : Icons.arrow_upward,
+                        ),
+                        label: Text(
+                          _voted
+                              ? '${report.upvotes + 1} didukung'
+                              : '${report.upvotes} dukungan',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {},
+                        icon: const Icon(Icons.ios_share_outlined),
+                        label: const Text('Bagikan'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                const _SectionHeader(title: 'Timeline penanganan'),
+                const SizedBox(height: 14),
+                const _TimelineList(),
+                const SizedBox(height: 18),
+                _InfoCard(
+                  icon: Icons.auto_awesome,
+                  title: 'AI insight',
+                  description:
+                      'Laporan ini diprioritaskan tinggi karena dekat sekolah dan mendapat banyak dukungan warga.',
+                  color: AppColors.purple,
+                  background: AppColors.purpleLight,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportHero extends StatelessWidget {
+  const _ReportHero({required this.report});
+
+  final Report report;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 96, 20, 0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            report.category.background,
+            report.category.color.withValues(alpha: .70),
+          ],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -20,
+            top: -12,
+            child: Icon(
+              report.category.icon,
+              size: 160,
+              color: Colors.white.withValues(alpha: .26),
+            ),
+          ),
+          Positioned(
+            left: 18,
+            bottom: 18,
+            child: _IconBox(
+              icon: report.category.icon,
+              color: report.category.color,
+              background: AppColors.surface,
+              size: 58,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimelineList extends StatelessWidget {
+  const _TimelineList();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < reportTimeline.length; i++)
+          _TimelineTile(
+            step: reportTimeline[i],
+            last: i == reportTimeline.length - 1,
+          ),
+      ],
+    );
+  }
+}
+
+class _TimelineTile extends StatelessWidget {
+  const _TimelineTile({required this.step, required this.last});
+
+  final TimelineStep step;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = step.state == TimelineState.done;
+    final active = step.state == TimelineState.active;
+    final dotColor = done
+        ? AppColors.primary
+        : active
+        ? AppColors.warning
+        : AppColors.surface;
+    final borderColor = done
+        ? AppColors.primary
+        : active
+        ? AppColors.warning
+        : const Color(0xFFD9D7CC);
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: borderColor, width: 2),
+                ),
+                child: done
+                    ? const Icon(Icons.check, color: Colors.white, size: 14)
+                    : active
+                    ? Center(
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      )
+                    : null,
+              ),
+              if (!last)
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: done ? AppColors.primary : const Color(0xFFE4E2D8),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    step.title,
+                    style: TextStyle(
+                      color: step.state == TimelineState.idle
+                          ? AppColors.textTertiary
+                          : AppColors.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    step.description,
+                    style: TextStyle(
+                      color: step.state == TimelineState.idle
+                          ? AppColors.textTertiary
+                          : AppColors.textSecondary,
+                      fontSize: 11.5,
+                      height: 1.4,
+                    ),
+                  ),
+                  if (step.time.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      step.time,
+                      style: const TextStyle(
+                        color: AppColors.textTertiary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class CreateReportFlow extends StatefulWidget {
+  const CreateReportFlow({super.key});
+
+  @override
+  State<CreateReportFlow> createState() => _CreateReportFlowState();
+}
+
+class _CreateReportFlowState extends State<CreateReportFlow> {
+  int _step = 0;
+  int _category = 0;
+  int _urgency = 2;
+  bool _anonymous = false;
+  bool _photoError = false;
+  bool _gpsError = false;
+  bool _offlineError = false;
+
+  void _next() {
+    if (_step == 0 && _photoError) {
+      setState(() => _photoError = false);
+      return;
+    }
+    if (_step == 1 && _gpsError) {
+      setState(() => _gpsError = false);
+      return;
+    }
+    if (_step == 2) {
+      if (_offlineError) {
+        setState(() => _offlineError = false);
+        return;
+      }
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const ReportSuccessScreen()),
+      );
+      return;
+    }
+    setState(() => _step += 1);
+  }
+
+  void _back() {
+    if (_step == 0) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => _step -= 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      _ReportStepPhoto(
+        selectedCategory: _category,
+        showError: _photoError,
+        onCategorySelected: (value) => setState(() => _category = value),
+        onUploadPressed: () => setState(() => _photoError = true),
+      ),
+      _ReportStepLocation(
+        urgency: _urgency,
+        anonymous: _anonymous,
+        showError: _gpsError,
+        onUrgencyChanged: (value) => setState(() => _urgency = value),
+        onAnonymousChanged: (value) => setState(() => _anonymous = value),
+        onLocationPressed: () => setState(() => _gpsError = true),
+      ),
+      _ReportStepConfirm(
+        category: categories[_category],
+        urgency: ['Rendah', 'Sedang', 'Tinggi'][_urgency],
+        anonymous: _anonymous,
+        showError: _offlineError,
+        onSendAttempt: () => setState(() => _offlineError = true),
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          onPressed: _back,
+          icon: const Icon(Icons.arrow_back),
+        ),
+        title: const Text(
+          'Buat Laporan',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: _StepIndicator(current: _step),
+          ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 240),
+              child: SingleChildScrollView(
+                key: ValueKey(_step),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: pages[_step],
+              ),
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+              child: _PrimaryButton(
+                label: _step == 2 ? 'Kirim laporan' : 'Lanjut',
+                onPressed: _next,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportStepPhoto extends StatelessWidget {
+  const _ReportStepPhoto({
+    required this.selectedCategory,
+    required this.showError,
+    required this.onCategorySelected,
+    required this.onUploadPressed,
+  });
+
+  final int selectedCategory;
+  final bool showError;
+  final ValueChanged<int> onCategorySelected;
+  final VoidCallback onUploadPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _FormTitle(
+          title: 'Foto dan kategori',
+          subtitle:
+              'Ambil foto kerusakan. AI akan membantu mengenali kategori.',
+        ),
+        const SizedBox(height: 16),
+        GestureDetector(
+          onTap: onUploadPressed,
+          child: Container(
+            height: 190,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: showError ? AppColors.dangerLight : AppColors.surface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: showError ? AppColors.danger : AppColors.border,
+                width: 1.4,
+              ),
+            ),
+            child: showError
+                ? const _InlineError(
+                    icon: Icons.cloud_off_outlined,
+                    title: 'Foto gagal diunggah',
+                    description:
+                        'Koneksi tidak stabil. Coba unggah ulang atau lanjutkan saat sinyal membaik.',
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryLight,
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt_outlined,
+                          color: AppColors.primary,
+                          size: 34,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Ketuk untuk ambil foto',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'Kamera atau galeri',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        const _InfoCard(
+          icon: Icons.auto_awesome,
+          title: 'AI mendeteksi Jalan Rusak 92%',
+          description: 'Kamu tetap bisa mengganti kategori secara manual.',
+          color: AppColors.purple,
+          background: AppColors.purpleLight,
+        ),
+        const SizedBox(height: 18),
+        const _SectionHeader(title: 'Pilih kategori'),
+        const SizedBox(height: 10),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 1.55,
+          ),
+          itemCount: categories.length,
+          itemBuilder: (context, index) {
+            final item = categories[index];
+            final selected = selectedCategory == index;
+            return InkWell(
+              onTap: () => onCategorySelected(index),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: selected ? const Color(0xFFF3FAF7) : AppColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: selected ? AppColors.primary : AppColors.softBorder,
+                    width: selected ? 1.5 : 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    _IconBox(
+                      icon: item.icon,
+                      color: item.color,
+                      background: item.background,
+                      size: 38,
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        item.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                    if (selected)
+                      const Icon(
+                        Icons.check_circle,
+                        color: AppColors.primary,
+                        size: 18,
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportStepLocation extends StatelessWidget {
+  const _ReportStepLocation({
+    required this.urgency,
+    required this.anonymous,
+    required this.showError,
+    required this.onUrgencyChanged,
+    required this.onAnonymousChanged,
+    required this.onLocationPressed,
+  });
+
+  final int urgency;
+  final bool anonymous;
+  final bool showError;
+  final ValueChanged<int> onUrgencyChanged;
+  final ValueChanged<bool> onAnonymousChanged;
+  final VoidCallback onLocationPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _FormTitle(
+          title: 'Lokasi dan urgensi',
+          subtitle:
+              'Pastikan titik lokasi benar agar petugas mudah menuju tempat.',
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: showError ? AppColors.danger : AppColors.softBorder,
+            ),
+          ),
+          child: Column(
+            children: [
+              Container(
+                height: 110,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE7E5DC),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Stack(
+                  children: [
+                    Positioned.fill(child: _FauxMap()),
+                    Center(
+                      child: Icon(
+                        Icons.location_on,
+                        size: 38,
+                        color: AppColors.danger,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Jl. Kenanga No. 12, Sukamaju',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          'Akurasi GPS sekitar 12 meter',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: onLocationPressed,
+                    child: const Text('Gunakan lokasi'),
+                  ),
+                ],
+              ),
+              if (showError) ...[
+                const SizedBox(height: 8),
+                const _InlineError(
+                  icon: Icons.gps_off_outlined,
+                  title: 'GPS gagal mendeteksi lokasi',
+                  description:
+                      'Periksa izin lokasi atau pilih titik secara manual dari peta.',
+                  compact: true,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const _TextArea(
+          label: 'Deskripsi singkat',
+          hint: 'Contoh: Lubang cukup dalam dan berbahaya untuk motor.',
+        ),
+        const SizedBox(height: 16),
+        const _SectionHeader(title: 'Tingkat urgensi'),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            for (var i = 0; i < 3; i++) ...[
+              Expanded(
+                child: _UrgencyChoice(
+                  label: ['Rendah', 'Sedang', 'Tinggi'][i],
+                  color: [
+                    AppColors.primary,
+                    AppColors.warning,
+                    AppColors.danger,
+                  ][i],
+                  selected: urgency == i,
+                  onTap: () => onUrgencyChanged(i),
+                ),
+              ),
+              if (i < 2) const SizedBox(width: 8),
+            ],
+          ],
+        ),
+        const SizedBox(height: 16),
+        _SwitchCard(
+          title: 'Kirim anonim',
+          subtitle: 'Nama tidak ditampilkan ke publik.',
+          value: anonymous,
+          onChanged: onAnonymousChanged,
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportStepConfirm extends StatelessWidget {
+  const _ReportStepConfirm({
+    required this.category,
+    required this.urgency,
+    required this.anonymous,
+    required this.showError,
+    required this.onSendAttempt,
+  });
+
+  final ReportCategory category;
+  final String urgency;
+  final bool anonymous;
+  final bool showError;
+  final VoidCallback onSendAttempt;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _FormTitle(
+          title: 'Konfirmasi laporan',
+          subtitle:
+              'Cek ringkasan sebelum laporan diteruskan ke dinas terkait.',
+        ),
+        const SizedBox(height: 16),
+        Container(
+          height: 176,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                category.background,
+                category.color.withValues(alpha: .72),
+              ],
+            ),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                right: 8,
+                bottom: -6,
+                child: Icon(
+                  category.icon,
+                  size: 118,
+                  color: Colors.white.withValues(alpha: .32),
+                ),
+              ),
+              Positioned(
+                left: 14,
+                bottom: 14,
+                child: _InfoPill(
+                  icon: Icons.auto_awesome,
+                  label: 'AI siap meneruskan laporan',
+                  color: AppColors.purple,
+                  background: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _SummaryList(
+          rows: [
+            ('Kategori', category.name),
+            ('Lokasi', 'Jl. Kenanga No. 12, Sukamaju'),
+            ('Urgensi', urgency),
+            ('Anonim', anonymous ? 'Ya' : 'Tidak'),
+          ],
+        ),
+        const SizedBox(height: 14),
+        const _InfoCard(
+          icon: Icons.account_balance_outlined,
+          title: 'Diteruskan ke Dinas PUPR Kota Bandung',
+          description:
+              'Bidang jalan akan menerima laporan beserta foto, lokasi, dan tingkat urgensi.',
+          color: AppColors.purple,
+          background: AppColors.purpleLight,
+        ),
+        if (showError) ...[
+          const SizedBox(height: 12),
+          const _InlineError(
+            icon: Icons.wifi_off_outlined,
+            title: 'Koneksi terputus',
+            description:
+                'Laporan disimpan sementara dan akan dikirim ulang saat koneksi stabil.',
+          ),
+        ],
+        const SizedBox(height: 10),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: onSendAttempt,
+            icon: const Icon(Icons.cloud_off_outlined),
+            label: const Text('Simpan saat offline'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ReportSuccessScreen extends StatelessWidget {
+  const ReportSuccessScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 34, 24, 36),
+          child: Column(
+            children: [
+              const Spacer(),
+              Container(
+                width: 124,
+                height: 124,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(36),
+                ),
+                child: const Icon(
+                  Icons.check_circle_outline,
+                  color: AppColors.primary,
+                  size: 66,
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Laporan berhasil dikirim',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Nomor laporan LA-2026-0612-084. Kamu bisa memantau progresnya dari timeline laporan.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13.5,
+                  height: 1.5,
+                ),
+              ),
+              const Spacer(),
+              _PrimaryButton(
+                label: 'Lihat detail laporan',
+                onPressed: () => Navigator.of(context).pushReplacement(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ReportDetailScreen(report: myReports[0]),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute<void>(builder: (_) => const CitizenShell()),
+                  (_) => false,
+                ),
+                child: const Text('Kembali ke beranda'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final menu = [
+      (Icons.history, 'Riwayat laporan', '12 laporan - 8 selesai'),
+      (
+        Icons.notifications_none,
+        'Pengaturan notifikasi',
+        'Push dan pengingat konfirmasi',
+      ),
+      (Icons.help_outline, 'Bantuan', 'FAQ dan kontak dinas'),
+      (Icons.info_outline, 'Tentang aplikasi', 'Versi 1.0.0 (MVP)'),
+    ];
+
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+        children: [
+          const _MockStatusBar(),
+          const SizedBox(height: 18),
+          const Text(
+            'Profil',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.softBorder),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 66,
+                  height: 66,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Text(
+                      'AS',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Andi Saputra',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        '+62 812 3456 7890',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                      SizedBox(height: 10),
+                      _ScoreBadge(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          for (final item in menu)
+            _MenuTile(icon: item.$1, label: item.$2, subtitle: item.$3),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute<void>(builder: (_) => const AuthScreen()),
+              (_) => false,
+            ),
+            icon: const Icon(Icons.logout),
+            label: const Text('Logout'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.danger,
+              side: const BorderSide(color: AppColors.dangerLight),
+              minimumSize: const Size.fromHeight(48),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ReportCard extends StatelessWidget {
+  const ReportCard({
+    super.key,
+    required this.report,
+    this.onTap,
+    this.compact = false,
+    this.showProgress = false,
+  });
+
+  final Report report;
+  final VoidCallback? onTap;
+  final bool compact;
+  final bool showProgress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.softBorder),
+          ),
+          child: Column(
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _IconBox(
+                    icon: report.category.icon,
+                    color: report.category.color,
+                    background: report.category.background,
+                    size: compact ? 42 : 48,
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                report.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  height: 1.25,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            StatusBadge(status: report.status),
+                          ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          report.address,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.arrow_upward,
+                              size: 14,
+                              color: AppColors.primary,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '${report.upvotes}',
+                              style: const TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Icon(
+                              Icons.access_time,
+                              size: 14,
+                              color: AppColors.textTertiary,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              report.time,
+                              style: const TextStyle(
+                                color: AppColors.textTertiary,
+                                fontSize: 10.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (showProgress) ...[
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: report.progress,
+                    minHeight: 5,
+                    backgroundColor: const Color(0xFFEDEBE2),
+                    color: report.category.color,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      report.stepLabel,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Row(
+                      children: [
+                        Text(
+                          'Detail',
+                          style: TextStyle(
+                            color: AppColors.textTertiary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 14,
+                          color: AppColors.textTertiary,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StatusBadge extends StatelessWidget {
+  const StatusBadge({super.key, required this.status});
+
+  final ReportStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: status.background,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        status.label,
+        style: TextStyle(
+          color: status.color,
+          fontSize: 9.5,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryStrip extends StatelessWidget {
+  const _CategoryStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      (Icons.grid_view_rounded, 'Semua', AppColors.primary, Colors.white, true),
+      for (final category in categories.take(4))
+        (
+          category.icon,
+          category.name,
+          AppColors.textSecondary,
+          AppColors.surface,
+          false,
+        ),
+    ];
+
+    return SizedBox(
+      height: 42,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        scrollDirection: Axis.horizontal,
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            decoration: BoxDecoration(
+              color: item.$5 ? item.$3 : item.$4,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(
+                color: item.$5 ? AppColors.primary : AppColors.border,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  item.$1,
+                  size: 16,
+                  color: item.$5 ? Colors.white : item.$3,
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  item.$2,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: item.$5 ? FontWeight.w800 : FontWeight.w600,
+                    color: item.$5 ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemCount: items.length,
+      ),
+    );
+  }
+}
+
+class _MockStatusBar extends StatelessWidget {
+  const _MockStatusBar({this.light = false});
+
+  final bool light;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = light ? Colors.white : AppColors.textPrimary;
+    return SizedBox(
+      height: 24,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            '9:41',
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Row(
+            children: [
+              Icon(Icons.signal_cellular_alt, color: color, size: 15),
+              const SizedBox(width: 4),
+              Icon(Icons.wifi, color: color, size: 15),
+              const SizedBox(width: 4),
+              Icon(Icons.battery_5_bar, color: color, size: 17),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BrandMark extends StatelessWidget {
+  const _BrandMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: const Icon(
+            Icons.campaign_outlined,
+            size: 16,
+            color: Colors.white,
+          ),
+        ),
+        const SizedBox(width: 8),
+        const Text(
+          'LaporinAja',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            color: AppColors.primaryDark,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PageDots extends StatelessWidget {
+  const _PageDots({required this.length, required this.selected});
+
+  final int length;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(length, (index) {
+        final active = index == selected;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: active ? 20 : 6,
+          height: 6,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: active ? AppColors.primary : const Color(0xFFD6D4CA),
+            borderRadius: BorderRadius.circular(99),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _InfoPill extends StatelessWidget {
+  const _InfoPill({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.background,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(99),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: .08),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 15),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SegmentedTabs extends StatelessWidget {
+  const _SegmentedTabs({
+    required this.labels,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEDEBE2),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: selected == i
+                        ? AppColors.surface
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                    boxShadow: selected == i
+                        ? const [
+                            BoxShadow(
+                              color: Color(0x14000000),
+                              blurRadius: 12,
+                              offset: Offset(0, 4),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Center(
+                    child: Text(
+                      labels[i],
+                      style: TextStyle(
+                        color: selected == i
+                            ? AppColors.primaryDark
+                            : AppColors.textSecondary,
+                        fontWeight: selected == i
+                            ? FontWeight.w800
+                            : FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TextInput extends StatelessWidget {
+  const _TextInput({
+    required this.label,
+    required this.hint,
+    required this.icon,
+    this.prefix,
+    this.obscure = false,
+    this.suffix,
+  });
+
+  final String label;
+  final String hint;
+  final IconData icon;
+  final String? prefix;
+  final bool obscure;
+  final Widget? suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      obscureText: obscure,
+      style: const TextStyle(fontSize: 13),
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixText: prefix,
+        prefixIcon: Icon(icon, size: 20),
+        suffixIcon: suffix,
+        filled: true,
+        fillColor: AppColors.background,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.softBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+        ),
+      ),
+    );
+  }
+}
+
+class _PhoneField extends StatelessWidget {
+  const _PhoneField();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _TextInput(
+      label: 'No. HP',
+      hint: '812 3456 7890',
+      icon: Icons.phone_outlined,
+      prefix: '+62 ',
+    );
+  }
+}
+
+class _PasswordField extends StatelessWidget {
+  const _PasswordField({required this.obscure, required this.onToggle});
+
+  final bool obscure;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return _TextInput(
+      label: 'Password',
+      hint: 'Minimal 8 karakter',
+      icon: Icons.lock_outline,
+      obscure: obscure,
+      suffix: IconButton(
+        onPressed: onToggle,
+        icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off),
+      ),
+    );
+  }
+}
+
+class _TextArea extends StatelessWidget {
+  const _TextArea({required this.label, required this.hint});
+
+  final String label;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      minLines: 4,
+      maxLines: 5,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        alignLabelWithHint: true,
+        filled: true,
+        fillColor: AppColors.surface,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.softBorder),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrimaryButton extends StatelessWidget {
+  const _PrimaryButton({required this.label, required this.onPressed});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        minimumSize: const Size.fromHeight(52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+      ),
+      child: Text(label),
+    );
+  }
+}
+
+class _OutlineActionButton extends StatelessWidget {
+  const _OutlineActionButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 24),
+      label: Text(label),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(50),
+        foregroundColor: AppColors.textPrimary,
+        side: const BorderSide(color: AppColors.border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
+  }
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Row(
+      children: [
+        Expanded(child: Divider(color: AppColors.softBorder)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10),
+          child: Text(
+            'atau',
+            style: TextStyle(color: AppColors.textTertiary, fontSize: 11),
+          ),
+        ),
+        Expanded(child: Divider(color: AppColors.softBorder)),
+      ],
+    );
+  }
+}
+
+class _PrivacyNote extends StatelessWidget {
+  const _PrivacyNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _InfoCard(
+      icon: Icons.lock_outline,
+      title: 'Privasi aman',
+      description:
+          'Data kontak hanya dipakai untuk pembaruan status laporan dan verifikasi akun.',
+      color: AppColors.primary,
+      background: AppColors.primaryLight,
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.color,
+    required this.background,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  description,
+                  style: TextStyle(
+                    color: color.withValues(alpha: .78),
+                    fontSize: 11,
+                    height: 1.35,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InlineError extends StatelessWidget {
+  const _InlineError({
+    required this.icon,
+    required this.title,
+    required this.description,
+    this.compact = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(compact ? 10 : 14),
+      decoration: BoxDecoration(
+        color: AppColors.dangerLight,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        mainAxisAlignment: compact
+            ? MainAxisAlignment.start
+            : MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: AppColors.danger, size: compact ? 20 : 28),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: compact
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  textAlign: compact ? TextAlign.left : TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFB93A39),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  description,
+                  textAlign: compact ? TextAlign.left : TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFFB93A39),
+                    fontSize: 11,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IconBox extends StatelessWidget {
+  const _IconBox({
+    required this.icon,
+    required this.color,
+    required this.background,
+    this.size = 44,
+  });
+
+  final IconData icon;
+  final Color color;
+  final Color background;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(size * .25),
+      ),
+      child: Icon(icon, color: color, size: size * .48),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.value,
+    required this.label,
+    required this.color,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.softBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _IconBox(
+                icon: icon,
+                color: color,
+                background: color.withValues(alpha: .14),
+                size: 38,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationButton extends StatelessWidget {
+  const _NotificationButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconButton.filled(
+          onPressed: onPressed,
+          style: IconButton.styleFrom(
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.textPrimary,
+          ),
+          icon: const Icon(Icons.notifications_none),
+        ),
+        Positioned(
+          right: 10,
+          top: 10,
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: AppColors.danger,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      title,
+      style: const TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w800,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label.toUpperCase(),
+      style: const TextStyle(
+        color: AppColors.textTertiary,
+        fontSize: 10.5,
+        fontWeight: FontWeight.w800,
+      ),
+    );
+  }
+}
+
+class _SearchBox extends StatelessWidget {
+  const _SearchBox({required this.hint, required this.onTap});
+
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: AppColors.softBorder),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.search, color: AppColors.textSecondary, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              hint,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DarkChip extends StatelessWidget {
+  const _DarkChip({required this.label, this.selected = false});
+
+  final String label;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      decoration: BoxDecoration(
+        color: selected
+            ? AppColors.primary
+            : Colors.black.withValues(alpha: .54),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterTab extends StatelessWidget {
+  const _FilterTab({
+    required this.label,
+    required this.count,
+    this.selected = false,
+  });
+
+  final String label;
+  final String count;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 36,
+      padding: const EdgeInsets.symmetric(horizontal: 13),
+      decoration: BoxDecoration(
+        color: selected ? AppColors.primary : AppColors.surface,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(
+          color: selected ? AppColors.primary : AppColors.border,
+        ),
+      ),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: selected ? Colors.white : AppColors.textPrimary,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            height: 18,
+            constraints: const BoxConstraints(minWidth: 18),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected
+                  ? Colors.white.withValues(alpha: .28)
+                  : const Color(0xFFF1EFE8),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Text(
+              count,
+              style: TextStyle(
+                color: selected ? Colors.white : AppColors.textSecondary,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MetaRow extends StatelessWidget {
+  const _MetaRow({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: AppColors.textSecondary),
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StepIndicator extends StatelessWidget {
+  const _StepIndicator({required this.current});
+
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < 3; i++) ...[
+          _StepDot(index: i, current: current),
+          if (i < 2)
+            Expanded(
+              child: Container(
+                height: 2,
+                color: i < current ? AppColors.primary : AppColors.softBorder,
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _StepDot extends StatelessWidget {
+  const _StepDot({required this.index, required this.current});
+
+  final int index;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = index < current;
+    final active = index == current;
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        color: done || active ? AppColors.primary : AppColors.surface,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: done || active ? AppColors.primary : AppColors.border,
+        ),
+      ),
+      child: Center(
+        child: done
+            ? const Icon(Icons.check, size: 16, color: Colors.white)
+            : Text(
+                '${index + 1}',
+                style: TextStyle(
+                  color: active ? Colors.white : AppColors.textTertiary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _FormTitle extends StatelessWidget {
+  const _FormTitle({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 13,
+            height: 1.45,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _UrgencyChoice extends StatelessWidget {
+  const _UrgencyChoice({
+    required this.label,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        decoration: BoxDecoration(
+          color: selected ? color.withValues(alpha: .12) : AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: selected ? color : AppColors.border),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? color : AppColors.textSecondary,
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchCard extends StatelessWidget {
+  const _SwitchCard({
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.softBorder),
+      ),
+      child: Row(
+        children: [
+          const _IconBox(
+            icon: Icons.visibility_off_outlined,
+            color: AppColors.textSecondary,
+            background: Color(0xFFF1EFE8),
+            size: 42,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryList extends StatelessWidget {
+  const _SummaryList({required this.rows});
+
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.softBorder),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++)
+            _SummaryRow(
+              label: rows[i].$1,
+              value: rows[i].$2,
+              showDivider: i != rows.length - 1,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    required this.showDivider,
+  });
+
+  final String label;
+  final String value;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+      decoration: BoxDecoration(
+        border: showDivider
+            ? const Border(bottom: BorderSide(color: AppColors.softBorder))
+            : null,
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 82,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ScoreBadge extends StatelessWidget {
+  const _ScoreBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.primaryLight,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star, size: 14, color: AppColors.primaryDark),
+          SizedBox(width: 5),
+          Text(
+            'Skor warga 86',
+            style: TextStyle(
+              color: AppColors.primaryDark,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.softBorder),
+      ),
+      child: ListTile(
+        leading: _IconBox(
+          icon: icon,
+          color: AppColors.primary,
+          background: AppColors.primaryLight,
+          size: 42,
+        ),
+        title: Text(
+          label,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {},
+      ),
+    );
+  }
+}
+
+void _openDetail(BuildContext context, Report report) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => ReportDetailScreen(report: report)),
+  );
+}

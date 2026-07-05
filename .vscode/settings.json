@@ -1,0 +1,5 @@
+{
+    "java.compile.nullAnalysis.mode": "automatic",
+    "mssql.intelliSense.enableErrorChecking": false,
+    "java.configuration.updateBuildConfiguration": "interactive"
+}
