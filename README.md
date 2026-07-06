@@ -47,6 +47,7 @@ Tanpa kredensial Supabase, aplikasi otomatis memakai **backend demo in-memory** 
    | `004_report_ratings.sql` | Tabel rating + seed 2 penilaian contoh | ✅ |
    | `005_update_seed_images.sql` | Foto seed kontekstual (Wikimedia Commons) | opsional, setelah 002 |
    | `006_harden_notifications_rls.sql` | Tutup celah insert notifikasi palsu | ✅ |
+   | `007_security_hardening.sql` | Kunci kolom `profiles` (cegah self-promote ke admin) + trigger upvote menggantikan RPC | ✅ |
 
 3. Jalankan dengan kredensial:
 

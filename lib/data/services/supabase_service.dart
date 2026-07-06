@@ -290,15 +290,13 @@ class SupabaseReportRepository implements ReportRepository {
         .eq('user_id', userId)
         .maybeSingle();
 
+    // upvote_count disinkronkan oleh trigger `trg_sync_upvote_count`
+    // (migration 007), bukan lagi RPC dari klien.
     if (existing == null) {
       await _client.from('report_upvotes').insert({
         'report_id': reportId,
         'user_id': userId,
       });
-      await _client.rpc(
-        'adjust_upvote_count',
-        params: {'p_report_id': reportId, 'p_delta': 1},
-      );
       return true;
     } else {
       await _client
@@ -306,10 +304,6 @@ class SupabaseReportRepository implements ReportRepository {
           .delete()
           .eq('report_id', reportId)
           .eq('user_id', userId);
-      await _client.rpc(
-        'adjust_upvote_count',
-        params: {'p_report_id': reportId, 'p_delta': -1},
-      );
       return false;
     }
   }
