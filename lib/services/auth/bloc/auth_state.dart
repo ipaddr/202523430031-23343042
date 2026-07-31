@@ -1,9 +1,8 @@
-// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
+// SNAPSHOT COMMIT 42 — Handling Auth Bloc Exceptions (27:31:17)
 // Salin ke: lib/services/auth/bloc/auth_state.dart
 //
-// Tiap kemungkinan "layar/kondisi" auth diwakili satu state. main memilih view
-// berdasarkan state ini. Versi dasar — field exception & isLoading ditambahkan
-// di commit 42 & 44.
+// Perubahan: AuthStateLoggedOut & AuthStateRegistering kini membawa `exception`.
+// View membaca exception ini lewat BlocListener untuk menampilkan error dialog.
 
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:my_notes/services/auth/auth_user.dart';
@@ -18,7 +17,8 @@ class AuthStateUninitialized extends AuthState {
 }
 
 class AuthStateRegistering extends AuthState {
-  const AuthStateRegistering();
+  final Exception? exception;
+  const AuthStateRegistering(this.exception);
 }
 
 class AuthStateLoggedIn extends AuthState {
@@ -31,5 +31,6 @@ class AuthStateNeedsVerification extends AuthState {
 }
 
 class AuthStateLoggedOut extends AuthState {
-  const AuthStateLoggedOut();
+  final Exception? exception;
+  const AuthStateLoggedOut(this.exception);
 }
