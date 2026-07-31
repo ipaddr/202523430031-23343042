@@ -1,12 +1,13 @@
-// SNAPSHOT COMMIT 20 — Go From Login to Notes View (13:13:46)
+// SNAPSHOT COMMIT 21 — Cleaning Up our Routes (13:36:43)
 // Salin ke: lib/main.dart
 //
-// Perubahan: tambah route '/notes/' ke routes map supaya LoginView bisa
-// mengarahkan ke NotesView setelah login sukses.
+// Perubahan: routes map memakai konstanta dari constants/routes.dart
+// (termasuk verifyEmailRoute yang mulai dipakai di commit 23).
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:my_notes/constants/routes.dart';
 import 'package:my_notes/firebase_options.dart';
 import 'package:my_notes/views/login_view.dart';
 import 'package:my_notes/views/notes/notes_view.dart';
@@ -20,9 +21,10 @@ void main() {
       title: 'My Notes',
       home: const HomePage(),
       routes: {
-        '/login/': (context) => const LoginView(),
-        '/register/': (context) => const RegisterView(),
-        '/notes/': (context) => const NotesView(),
+        loginRoute: (context) => const LoginView(),
+        registerRoute: (context) => const RegisterView(),
+        notesRoute: (context) => const NotesView(),
+        verifyEmailRoute: (context) => const VerifyEmailView(),
       },
     ),
   );

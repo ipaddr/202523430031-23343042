@@ -1,11 +1,11 @@
-// SNAPSHOT COMMIT 20 — Go From Login to Notes View (13:13:46)
+// SNAPSHOT COMMIT 21 — Cleaning Up our Routes (13:36:43)
 // Salin ke: lib/views/login_view.dart
 //
-// Perubahan: setelah signIn sukses (tidak ada exception), arahkan ke '/notes/'.
-// Catatan: di sini BELUM cek emailVerified, diperbaiki di commit 24.
+// Perubahan: string route diganti konstanta (notesRoute, registerRoute).
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:my_notes/constants/routes.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -65,9 +65,10 @@ class _LoginViewState extends State<LoginView> {
                   email: email,
                   password: password,
                 );
-                Navigator.of(
-                  context,
-                ).pushNamedAndRemoveUntil('/notes/', (route) => false);
+                Navigator.of(context).pushNamedAndRemoveUntil(
+                  notesRoute,
+                  (route) => false,
+                );
               } on FirebaseAuthException catch (e) {
                 if (e.code == 'user-not-found') {
                   print('User tidak ditemukan');
@@ -82,9 +83,10 @@ class _LoginViewState extends State<LoginView> {
           ),
           TextButton(
             onPressed: () {
-              Navigator.of(
-                context,
-              ).pushNamedAndRemoveUntil('/register/', (route) => false);
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                registerRoute,
+                (route) => false,
+              );
             },
             child: const Text('Belum punya akun? Register di sini'),
           ),

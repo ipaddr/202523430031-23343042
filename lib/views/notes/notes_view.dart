@@ -1,12 +1,11 @@
-// SNAPSHOT COMMIT 19 — Logout View (12:18:01)
+// SNAPSHOT COMMIT 21 — Cleaning Up our Routes (13:36:43)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Main UI untuk user yang sudah login & terverifikasi. AppBar punya popup menu
-// dengan aksi logout → dialog konfirmasi → signOut → kembali ke login.
-// String '/login/' masih hardcode (dipindah ke konstanta di commit 21).
+// Perubahan: string route logout diganti konstanta (loginRoute).
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:my_notes/constants/routes.dart';
 import 'package:my_notes/enums/menu_action.dart';
 
 class NotesView extends StatefulWidget {
@@ -31,7 +30,7 @@ class _NotesViewState extends State<NotesView> {
                   if (shouldLogout) {
                     await FirebaseAuth.instance.signOut();
                     Navigator.of(context).pushNamedAndRemoveUntil(
-                      '/login/',
+                      loginRoute,
                       (_) => false,
                     );
                   }
@@ -53,7 +52,6 @@ class _NotesViewState extends State<NotesView> {
   }
 }
 
-// Mengembalikan Future<bool>: true = user memilih logout, false = batal/dismiss.
 Future<bool> showLogOutDialog(BuildContext context) {
   return showDialog<bool>(
     context: context,

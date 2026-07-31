@@ -1,11 +1,11 @@
-// SNAPSHOT COMMIT 18 — Link Between Login and Register (11:44:45)
+// SNAPSHOT COMMIT 21 — Cleaning Up our Routes (13:36:43)
 // Salin ke: lib/views/register_view.dart
 //
-// Perubahan: navigasi ke login pakai NAMED ROUTE + pushNamedAndRemoveUntil
-// (import login_view dihapus).
+// Perubahan: string route diganti konstanta (loginRoute).
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:my_notes/constants/routes.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -84,7 +84,7 @@ class _RegisterViewState extends State<RegisterView> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pushNamedAndRemoveUntil(
-                '/login/',
+                loginRoute,
                 (route) => false,
               );
             },
