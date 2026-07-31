@@ -1,10 +1,9 @@
-// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
+// SNAPSHOT COMMIT 44 — Loading Screens (28:58:23)
 // Salin ke: lib/main.dart
 //
-// Perubahan besar: tidak ada lagi FutureBuilder + named route auth di sini.
-// App dibungkus BlocProvider<AuthBloc>; HomePage memicu AuthEventInitialize dan
-// memilih layar berdasarkan AuthState lewat BlocBuilder. Hanya route catatan
-// (createUpdateNoteRoute) yang tersisa.
+// Perubahan: BlocBuilder -> BlocConsumer. `listener` menampilkan/menyembunyikan
+// LoadingScreen berdasar state.isLoading; `builder` tetap memilih layar dari
+// state seperti sebelumnya.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +12,7 @@ import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
 import 'package:my_notes/services/auth/bloc/auth_event.dart';
 import 'package:my_notes/services/auth/bloc/auth_state.dart';
 import 'package:my_notes/services/auth/firebase_auth_provider.dart';
+import 'package:my_notes/utilities/loading/loading_screen.dart';
 import 'package:my_notes/views/login_view.dart';
 import 'package:my_notes/views/notes/create_update_note_view.dart';
 import 'package:my_notes/views/notes/notes_view.dart';
@@ -41,7 +41,17 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     context.read<AuthBloc>().add(const AuthEventInitialize());
-    return BlocBuilder<AuthBloc, AuthState>(
+    return BlocConsumer<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state.isLoading) {
+          LoadingScreen().show(
+            context: context,
+            text: state.loadingText ?? 'Tunggu sebentar...',
+          );
+        } else {
+          LoadingScreen().hide();
+        }
+      },
       builder: (context, state) {
         if (state is AuthStateLoggedIn) {
           return const NotesView();
