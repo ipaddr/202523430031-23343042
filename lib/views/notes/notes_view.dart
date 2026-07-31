@@ -1,8 +1,9 @@
-// SNAPSHOT COMMIT 33 — Displaying Notes in Notes View (21:35:42)
+// SNAPSHOT COMMIT 34 — Deleting Existing Notes (21:56:04)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Perubahan: StreamBuilder kini merender NotesListView saat ada data, bukan
-// placeholder teks lagi.
+// Perubahan: NotesListView diberi callback onDeleteNote yang memanggil
+// _notesService.deleteNote(). Setelah hapus, stream mendorong daftar terbaru
+// -> UI otomatis menyesuaikan tanpa setState.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -80,7 +81,12 @@ class _NotesViewState extends State<NotesView> {
                     case ConnectionState.active:
                       if (snapshot.hasData) {
                         final allNotes = snapshot.data as List<DatabaseNote>;
-                        return NotesListView(notes: allNotes);
+                        return NotesListView(
+                          notes: allNotes,
+                          onDeleteNote: (note) async {
+                            await _notesService.deleteNote(id: note.id);
+                          },
+                        );
                       } else {
                         return const Center(
                           child: CircularProgressIndicator(),

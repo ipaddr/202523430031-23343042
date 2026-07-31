@@ -1,19 +1,24 @@
-// SNAPSHOT COMMIT 33 — Displaying Notes in Notes View (21:35:42)
+// SNAPSHOT COMMIT 34 — Deleting Existing Notes (21:56:04)
 // Salin ke: lib/views/notes/notes_list_view.dart
 //
-// Widget khusus untuk menampilkan daftar catatan. Sengaja dipisah dari layar
-// (NotesView) supaya rapi & bisa dites sendiri. Callback delete/tap ditambahkan
-// di commit 34 & 35.
+// Perubahan: tiap baris dapat tombol hapus. NotesListView TIDAK menghapus
+// sendiri — ia hanya melapor lewat callback onDeleteNote, supaya widget ini
+// tetap "bodoh" (dumb) & bisa dipakai ulang. Dialog konfirmasi tetap di sini.
 
 import 'package:flutter/material.dart';
 import 'package:my_notes/services/crud/notes_service.dart';
+import 'package:my_notes/utilities/dialogs/delete_dialog.dart';
+
+typedef NoteCallback = void Function(DatabaseNote note);
 
 class NotesListView extends StatelessWidget {
   final List<DatabaseNote> notes;
+  final NoteCallback onDeleteNote;
 
   const NotesListView({
     super.key,
     required this.notes,
+    required this.onDeleteNote,
   });
 
   @override
@@ -28,6 +33,15 @@ class NotesListView extends StatelessWidget {
             maxLines: 1,
             softWrap: true,
             overflow: TextOverflow.ellipsis,
+          ),
+          trailing: IconButton(
+            onPressed: () async {
+              final shouldDelete = await showDeleteDialog(context);
+              if (shouldDelete) {
+                onDeleteNote(note);
+              }
+            },
+            icon: const Icon(Icons.delete),
           ),
         );
       },
