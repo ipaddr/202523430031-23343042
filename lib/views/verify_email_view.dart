@@ -1,11 +1,12 @@
-// SNAPSHOT COMMIT 17 — Email Verification View (11:10:34)
+// SNAPSHOT COMMIT 26 — Migrating to our Auth Service (15:55:22)
 // Salin ke: lib/views/verify_email_view.dart
 //
-// Layar untuk user yang sudah login tapi email belum terverifikasi.
-// Tombol mengirim ulang email verifikasi via currentUser.sendEmailVerification.
+// Perubahan:
+//   - Hapus import firebase_auth.
+//   - currentUser?.sendEmailVerification() -> AuthService.firebase().sendEmailVerification()
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:my_notes/services/auth/auth_service.dart';
 
 class VerifyEmailView extends StatefulWidget {
   const VerifyEmailView({super.key});
@@ -26,8 +27,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
           const Text('Belum menerima email? Tekan tombol di bawah.'),
           TextButton(
             onPressed: () async {
-              final user = FirebaseAuth.instance.currentUser;
-              await user?.sendEmailVerification();
+              await AuthService.firebase().sendEmailVerification();
             },
             child: const Text('Kirim email verifikasi'),
           ),

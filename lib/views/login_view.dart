@@ -1,15 +1,16 @@
-// SNAPSHOT COMMIT 24 — Confirming Identity Before Main UI (14:44:45)
+// SNAPSHOT COMMIT 26 — Migrating to our Auth Service (15:55:22)
 // Salin ke: lib/views/login_view.dart
 //
-// Perubahan: setelah login sukses, cek dulu apakah email sudah terverifikasi.
-//   - Terverifikasi  -> notesRoute
-//   - Belum verifikasi -> verifyEmailRoute
-// Ini menutup celah di commit 20-22 yang selalu melempar user ke notes view
-// tanpa peduli status verifikasi email.
+// Perubahan:
+//   - Hapus import firebase_auth.
+//   - signInWithEmailAndPassword -> AuthService.firebase().logIn(...)
+//   - Tangkap exception KITA (auth_exceptions.dart), bukan FirebaseAuthException.
+//   - user.emailVerified -> user.isEmailVerified
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/constants/routes.dart';
+import 'package:my_notes/services/auth/auth_exceptions.dart';
+import 'package:my_notes/services/auth/auth_service.dart';
 import 'package:my_notes/utilities/show_error_dialog.dart';
 
 class LoginView extends StatefulWidget {
@@ -66,12 +67,12 @@ class _LoginViewState extends State<LoginView> {
               final email = _email.text;
               final password = _password.text;
               try {
-                await FirebaseAuth.instance.signInWithEmailAndPassword(
+                await AuthService.firebase().logIn(
                   email: email,
                   password: password,
                 );
-                final user = FirebaseAuth.instance.currentUser;
-                if (user?.emailVerified ?? false) {
+                final user = AuthService.firebase().currentUser;
+                if (user?.isEmailVerified ?? false) {
                   // Email sudah terverifikasi -> masuk notes view.
                   Navigator.of(context).pushNamedAndRemoveUntil(
                     notesRoute,
@@ -84,16 +85,12 @@ class _LoginViewState extends State<LoginView> {
                     (route) => false,
                   );
                 }
-              } on FirebaseAuthException catch (e) {
-                if (e.code == 'user-not-found') {
-                  await showErrorDialog(context, 'User tidak ditemukan');
-                } else if (e.code == 'wrong-password') {
-                  await showErrorDialog(context, 'Password salah');
-                } else {
-                  await showErrorDialog(context, 'Error: ${e.code}');
-                }
-              } catch (e) {
-                await showErrorDialog(context, 'Error: ${e.toString()}');
+              } on UserNotFoundAuthException {
+                await showErrorDialog(context, 'User tidak ditemukan');
+              } on WrongPasswordAuthException {
+                await showErrorDialog(context, 'Password salah');
+              } on GenericAuthException {
+                await showErrorDialog(context, 'Terjadi kesalahan saat login');
               }
             },
             child: const Text('Login'),

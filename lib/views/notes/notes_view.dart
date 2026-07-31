@@ -1,12 +1,15 @@
-// SNAPSHOT COMMIT 21 — Cleaning Up our Routes (13:36:43)
+// SNAPSHOT COMMIT 26 — Migrating to our Auth Service (15:55:22)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Perubahan: string route logout diganti konstanta (loginRoute).
+// Perubahan:
+//   - Hapus import firebase_auth.
+//   - FirebaseAuth.instance.signOut() -> AuthService.firebase().logOut()
+// Dialog konfirmasi logout (showLogOutDialog) tetap sama seperti commit 19/21.
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/constants/routes.dart';
 import 'package:my_notes/enums/menu_action.dart';
+import 'package:my_notes/services/auth/auth_service.dart';
 
 class NotesView extends StatefulWidget {
   const NotesView({super.key});
@@ -28,7 +31,7 @@ class _NotesViewState extends State<NotesView> {
                 case MenuAction.logout:
                   final shouldLogout = await showLogOutDialog(context);
                   if (shouldLogout) {
-                    await FirebaseAuth.instance.signOut();
+                    await AuthService.firebase().logOut();
                     Navigator.of(context).pushNamedAndRemoveUntil(
                       loginRoute,
                       (_) => false,
