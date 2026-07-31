@@ -1,10 +1,11 @@
-// SNAPSHOT COMMIT 21 — Cleaning Up our Routes (13:36:43)
+// SNAPSHOT COMMIT 31 — Preparing to Create New Notes (20:39:21)
 // Salin ke: lib/constants/routes.dart
 //
-// Semua nama route dikumpulkan di sini (satu sumber). Nilainya konstan, jadi
-// aman dipakai di mana-mana dan bisa di-autocomplete editor.
+// Perubahan: tambah newNoteRoute untuk layar pembuatan catatan.
+// (Di commit 35 route ini di-rename jadi createUpdateNoteRoute.)
 
 const loginRoute = '/login/';
 const registerRoute = '/register/';
 const notesRoute = '/notes/';
 const verifyEmailRoute = '/verify-email/';
+const newNoteRoute = '/notes/new-note/';

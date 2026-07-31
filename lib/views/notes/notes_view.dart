@@ -1,10 +1,7 @@
-// SNAPSHOT COMMIT 30 — Preparing Notes View to Read All Notes (20:04:32)
+// SNAPSHOT COMMIT 31 — Preparing to Create New Notes (20:39:21)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Notes view kini membaca data lewat FutureBuilder(getOrCreateUser) +
-// StreamBuilder(allNotes). Email user SEMENTARA diambil dari FirebaseAuth
-// (diformalkan lewat AuthUser di commit 36). Daftar catatan sungguhan baru
-// ditampilkan di commit 33 — di sini masih placeholder teks.
+// Perubahan: tambah IconButton '+' di AppBar yang menuju newNoteRoute.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -37,6 +34,12 @@ class _NotesViewState extends State<NotesView> {
       appBar: AppBar(
         title: const Text('Catatan Kamu'),
         actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.of(context).pushNamed(newNoteRoute);
+            },
+            icon: const Icon(Icons.add),
+          ),
           PopupMenuButton<MenuAction>(
             onSelected: (value) async {
               switch (value) {
