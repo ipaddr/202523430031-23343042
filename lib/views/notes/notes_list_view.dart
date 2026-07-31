@@ -1,17 +1,17 @@
-// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
+// SNAPSHOT COMMIT 38 — Migrating to our Firestore Service (24:58:08)
 // Salin ke: lib/views/notes/notes_list_view.dart
 //
-// Perubahan: tambah callback onTap. Tap sebuah baris -> buka editor untuk
-// mengedit catatan itu (navigasi diatur oleh NotesView).
+// Perubahan: tipe DatabaseNote -> CloudNote, List -> Iterable (karena stream
+// Firestore memberi Iterable<CloudNote>). Akses index pakai elementAt().
 
 import 'package:flutter/material.dart';
-import 'package:my_notes/services/crud/notes_service.dart';
+import 'package:my_notes/services/cloud/cloud_note.dart';
 import 'package:my_notes/utilities/dialogs/delete_dialog.dart';
 
-typedef NoteCallback = void Function(DatabaseNote note);
+typedef NoteCallback = void Function(CloudNote note);
 
 class NotesListView extends StatelessWidget {
-  final List<DatabaseNote> notes;
+  final Iterable<CloudNote> notes;
   final NoteCallback onDeleteNote;
   final NoteCallback onTap;
 
@@ -27,7 +27,7 @@ class NotesListView extends StatelessWidget {
     return ListView.builder(
       itemCount: notes.length,
       itemBuilder: (context, index) {
-        final note = notes[index];
+        final note = notes.elementAt(index);
         return ListTile(
           onTap: () {
             onTap(note);
