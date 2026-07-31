@@ -1,0 +1,6 @@
+# Template signing Android. Salin ke android/key.properties (yang di-ignore),
+# lalu isi sesuai keystore-mu. JANGAN commit key.properties / *.jks asli.
+storePassword=yourStorePassword
+keyPassword=yourKeyPassword
+keyAlias=upload
+storeFile=/absolute/path/to/upload-keystore.jks
