@@ -1,0 +1,23 @@
+# File OS / editor
+.DS_Store
+*.iml
+.idea/
+.history
+
+# Dart & Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+migrate_working_dir/
+
+# Rahasia produksi Android — JANGAN pernah di-commit
+android/key.properties
+*.jks
+*.keystore
+
+# Config Firebase pribadi (opsional, hapus baris ini kalau repo private)
+# .firebaserc
