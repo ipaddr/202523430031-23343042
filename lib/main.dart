@@ -1,14 +1,15 @@
-// SNAPSHOT COMMIT 18 — Link Between Login and Register (11:44:45)
+// SNAPSHOT COMMIT 19 — Logout View (12:18:01)
 // Salin ke: lib/main.dart
 //
-// Perubahan: tambah `routes` map (named route). String route masih hardcode —
-// dipindah ke konstanta di commit 21. home tetap HomePage.
+// Perubahan: cabang "email terverifikasi" sekarang mengembalikan NotesView
+// (bukan placeholder text).
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/firebase_options.dart';
 import 'package:my_notes/views/login_view.dart';
+import 'package:my_notes/views/notes/notes_view.dart';
 import 'package:my_notes/views/register_view.dart';
 import 'package:my_notes/views/verify_email_view.dart';
 
@@ -43,9 +44,7 @@ class HomePage extends StatelessWidget {
               return const LoginView();
             }
             if (user.emailVerified) {
-              return const Scaffold(
-                body: Center(child: Text('Login sukses — email terverifikasi')),
-              );
+              return const NotesView();
             }
             return const VerifyEmailView();
           default:
