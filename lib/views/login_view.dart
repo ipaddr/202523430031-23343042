@@ -1,8 +1,8 @@
-// SNAPSHOT COMMIT 43 — Moving to Bloc for Routing and Dialogs (28:52:45)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: lib/views/login_view.dart
 //
-// Perubahan: import error dialog pindah dari utilities/show_error_dialog.dart
-// ke utilities/dialogs/error_dialog.dart (fungsi showErrorDialog sama).
+// Perubahan: tambah tombol "Lupa password?" yang mengirim AuthEventForgotPassword
+// tanpa email (email null) -> AuthBloc membuka ForgotPasswordView.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -82,6 +82,14 @@ class _LoginViewState extends State<LoginView> {
                     );
               },
               child: const Text('Login'),
+            ),
+            TextButton(
+              onPressed: () {
+                context.read<AuthBloc>().add(
+                      const AuthEventForgotPassword(),
+                    );
+              },
+              child: const Text('Lupa password?'),
             ),
             TextButton(
               onPressed: () {

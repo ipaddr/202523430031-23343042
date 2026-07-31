@@ -1,10 +1,7 @@
-// SNAPSHOT COMMIT 25 — Auth Service (14:52:21)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: lib/services/auth/auth_provider.dart
 //
-// Kontrak (interface) yang HARUS dipenuhi oleh setiap penyedia auth:
-//   - FirebaseAuthProvider (produksi, commit 25)
-//   - MockAuthProvider (testing, commit 27)
-// View memanggil kontrak ini lewat AuthService, bukan Firebase langsung.
+// Perubahan: tambah kontrak sendPasswordReset untuk fitur lupa password.
 
 import 'package:my_notes/services/auth/auth_user.dart';
 
@@ -26,4 +23,6 @@ abstract class AuthProvider {
   Future<void> logOut();
 
   Future<void> sendEmailVerification();
+
+  Future<void> sendPasswordReset({required String toEmail});
 }

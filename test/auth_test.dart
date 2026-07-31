@@ -1,9 +1,10 @@
-// SNAPSHOT COMMIT 36 — Protecting NotesService with Current User (23:14:12)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: test/auth_test.dart
 //
-// Perubahan dari Week 2 commit 27: constructor AuthUser sekarang butuh `id` &
-// `email`, jadi MockAuthProvider ikut diperbarui saat membuat AuthUser di
-// logIn() dan sendEmailVerification(). Sisa test tidak berubah.
+// Perubahan dari Week 3 commit 36: interface AuthProvider kini punya
+// sendPasswordReset(), jadi MockAuthProvider WAJIB ikut mengimplementasikannya
+// (kalau tidak, `flutter test`/`flutter analyze` gagal: "Missing concrete
+// implementation of AuthProvider.sendPasswordReset"). Sisa test tidak berubah.
 //
 // Jalankan: flutter test  (kalau protes package test: `flutter pub add dev:test`)
 
@@ -156,5 +157,11 @@ class MockAuthProvider implements AuthProvider {
       email: 'foo@bar.com',
     );
     _user = newUser;
+  }
+
+  @override
+  Future<void> sendPasswordReset({required String toEmail}) async {
+    if (!isInitialized) throw NotInitializedException();
+    await Future.delayed(const Duration(seconds: 1));
   }
 }

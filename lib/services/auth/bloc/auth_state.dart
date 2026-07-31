@@ -1,10 +1,7 @@
-// SNAPSHOT COMMIT 44 — Loading Screens (28:58:23)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: lib/services/auth/bloc/auth_state.dart
 //
-// Perubahan: tiap state kini punya isLoading + loadingText (dipakai main untuk
-// menampilkan/menyembunyikan LoadingScreen). AuthStateLoggedOut memakai
-// Equatable (sebagai mixin) supaya perbandingan state berbasis NILAI (props) —
-// transisi isLoading true->false pada tipe state yang sama tetap terdeteksi.
+// Perubahan: tambah AuthStateForgotPassword (hasSentEmail + exception).
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart' show immutable;
@@ -28,6 +25,16 @@ class AuthStateRegistering extends AuthState {
   final Exception? exception;
   const AuthStateRegistering({
     required this.exception,
+    required super.isLoading,
+  });
+}
+
+class AuthStateForgotPassword extends AuthState {
+  final Exception? exception;
+  final bool hasSentEmail;
+  const AuthStateForgotPassword({
+    required this.exception,
+    required this.hasSentEmail,
     required super.isLoading,
   });
 }

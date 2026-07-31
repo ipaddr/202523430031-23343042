@@ -1,9 +1,9 @@
-// SNAPSHOT COMMIT 25 — Auth Service (14:52:21)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: lib/services/auth/firebase_auth_provider.dart
 //
-// Implementasi AuthProvider yang benar-benar bicara ke Firebase.
-// Semua FirebaseAuthException.code diterjemahkan ke exception milik kita
-// (auth_exceptions.dart) supaya view tidak pernah lihat error string Firebase.
+// Perubahan: implementasi sendPasswordReset (memanggil
+// FirebaseAuth.instance.sendPasswordResetEmail) + terjemahkan errornya ke
+// exception kita.
 
 import 'package:firebase_auth/firebase_auth.dart'
     show FirebaseAuth, FirebaseAuthException;
@@ -108,6 +108,24 @@ class FirebaseAuthProvider implements AuthProvider {
       await user.sendEmailVerification();
     } else {
       throw UserNotLoggedInAuthException();
+    }
+  }
+
+  @override
+  Future<void> sendPasswordReset({required String toEmail}) async {
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: toEmail);
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'invalid-email':
+          throw InvalidEmailAuthException();
+        case 'user-not-found':
+          throw UserNotFoundAuthException();
+        default:
+          throw GenericAuthException();
+      }
+    } catch (_) {
+      throw GenericAuthException();
     }
   }
 }

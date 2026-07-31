@@ -1,9 +1,7 @@
-// SNAPSHOT COMMIT 44 — Loading Screens (28:58:23)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: lib/main.dart
 //
-// Perubahan: BlocBuilder -> BlocConsumer. `listener` menampilkan/menyembunyikan
-// LoadingScreen berdasar state.isLoading; `builder` tetap memilih layar dari
-// state seperti sebelumnya.
+// Perubahan: tambah cabang AuthStateForgotPassword -> ForgotPasswordView.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +11,7 @@ import 'package:my_notes/services/auth/bloc/auth_event.dart';
 import 'package:my_notes/services/auth/bloc/auth_state.dart';
 import 'package:my_notes/services/auth/firebase_auth_provider.dart';
 import 'package:my_notes/utilities/loading/loading_screen.dart';
+import 'package:my_notes/views/forgot_password_view.dart';
 import 'package:my_notes/views/login_view.dart';
 import 'package:my_notes/views/notes/create_update_note_view.dart';
 import 'package:my_notes/views/notes/notes_view.dart';
@@ -59,6 +58,8 @@ class HomePage extends StatelessWidget {
           return const VerifyEmailView();
         } else if (state is AuthStateLoggedOut) {
           return const LoginView();
+        } else if (state is AuthStateForgotPassword) {
+          return const ForgotPasswordView();
         } else if (state is AuthStateRegistering) {
           return const RegisterView();
         } else {

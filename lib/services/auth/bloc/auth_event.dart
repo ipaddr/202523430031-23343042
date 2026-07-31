@@ -1,8 +1,8 @@
-// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: lib/services/auth/bloc/auth_event.dart
 //
-// Semua "hal yang terjadi" di alur auth diwakili satu event. View mengirim
-// event ini ke AuthBloc lewat context.read<AuthBloc>().add(...).
+// Perubahan: tambah AuthEventForgotPassword. email null = user baru membuka
+// layar lupa password; email terisi = permintaan kirim link reset.
 
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -33,6 +33,11 @@ class AuthEventRegister extends AuthEvent {
 
 class AuthEventSendEmailVerification extends AuthEvent {
   const AuthEventSendEmailVerification();
+}
+
+class AuthEventForgotPassword extends AuthEvent {
+  final String? email;
+  const AuthEventForgotPassword({this.email});
 }
 
 class AuthEventLogOut extends AuthEvent {

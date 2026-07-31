@@ -1,15 +1,7 @@
-// SNAPSHOT COMMIT 25 — Auth Service (14:52:21)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: lib/services/auth/auth_service.dart
 //
-// Titik masuk tunggal untuk view. AuthService JUGA implements AuthProvider,
-// tapi ia tidak melakukan pekerjaan sendiri: semua diteruskan (delegate) ke
-// `provider` yang di-inject lewat constructor.
-//
-// Inilah inti Dependency Injection: yang menentukan provider mana yang dipakai
-// adalah pihak yang membuat AuthService, bukan AuthService itu sendiri.
-//   - AuthService.firebase()          -> pakai FirebaseAuthProvider (produksi)
-//   - AuthService(MockAuthProvider()) -> pakai mock (testing, commit 27)
-// BELUM dipakai view di commit ini — migrasi view dilakukan di commit 26.
+// Perubahan: teruskan (delegate) sendPasswordReset ke provider.
 
 import 'package:my_notes/services/auth/auth_provider.dart';
 import 'package:my_notes/services/auth/auth_user.dart';
@@ -53,4 +45,8 @@ class AuthService implements AuthProvider {
 
   @override
   Future<void> sendEmailVerification() => provider.sendEmailVerification();
+
+  @override
+  Future<void> sendPasswordReset({required String toEmail}) =>
+      provider.sendPasswordReset(toEmail: toEmail);
 }

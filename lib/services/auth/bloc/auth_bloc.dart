@@ -1,10 +1,9 @@
-// SNAPSHOT COMMIT 44 — Loading Screens (28:58:23)
+// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
 // Salin ke: lib/services/auth/bloc/auth_bloc.dart
 //
-// Perubahan: semua state kini menyertakan isLoading. login & register emit
-// isLoading:true dulu (loading overlay muncul), lalu isLoading:false saat selesai
-// (overlay hilang). State awal Uninitialized(isLoading:true) supaya loading
-// tampil saat app pertama menginisialisasi.
+// Perubahan: handler AuthEventForgotPassword. email null -> hanya buka layarnya;
+// email terisi -> loading -> kirim link reset -> emit hasil (hasSentEmail /
+// exception).
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_notes/services/auth/auth_provider.dart';
@@ -47,6 +46,41 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthEventSendEmailVerification>((event, emit) async {
       await provider.sendEmailVerification();
       emit(state);
+    });
+
+    on<AuthEventForgotPassword>((event, emit) async {
+      emit(const AuthStateForgotPassword(
+        exception: null,
+        hasSentEmail: false,
+        isLoading: false,
+      ));
+      final email = event.email;
+      if (email == null) {
+        return; // user baru membuka layar, belum submit
+      }
+
+      emit(const AuthStateForgotPassword(
+        exception: null,
+        hasSentEmail: false,
+        isLoading: true,
+      ));
+
+      bool didSendEmail;
+      Exception? exception;
+      try {
+        await provider.sendPasswordReset(toEmail: email);
+        didSendEmail = true;
+        exception = null;
+      } on Exception catch (e) {
+        didSendEmail = false;
+        exception = e;
+      }
+
+      emit(AuthStateForgotPassword(
+        exception: exception,
+        hasSentEmail: didSendEmail,
+        isLoading: false,
+      ));
     });
 
     on<AuthEventLogIn>((event, emit) async {
