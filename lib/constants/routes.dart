@@ -1,11 +1,11 @@
-// SNAPSHOT COMMIT 31 — Preparing to Create New Notes (20:39:21)
+// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
 // Salin ke: lib/constants/routes.dart
 //
-// Perubahan: tambah newNoteRoute untuk layar pembuatan catatan.
-// (Di commit 35 route ini di-rename jadi createUpdateNoteRoute.)
+// Perubahan: newNoteRoute -> createUpdateNoteRoute (karena view-nya kini
+// menangani buat & edit sekaligus).
 
 const loginRoute = '/login/';
 const registerRoute = '/register/';
 const notesRoute = '/notes/';
 const verifyEmailRoute = '/verify-email/';
-const newNoteRoute = '/notes/new-note/';
+const createUpdateNoteRoute = '/notes/create-update-note/';

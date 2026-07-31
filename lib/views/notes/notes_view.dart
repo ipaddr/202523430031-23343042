@@ -1,9 +1,10 @@
-// SNAPSHOT COMMIT 34 — Deleting Existing Notes (21:56:04)
+// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Perubahan: NotesListView diberi callback onDeleteNote yang memanggil
-// _notesService.deleteNote(). Setelah hapus, stream mendorong daftar terbaru
-// -> UI otomatis menyesuaikan tanpa setState.
+// Perubahan:
+//   - Tombol '+' & tap baris kini menuju createUpdateNoteRoute.
+//   - Tap baris mengirim note sebagai `arguments` (mode edit); tombol '+'
+//     tanpa argument (mode buat baru).
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -39,7 +40,7 @@ class _NotesViewState extends State<NotesView> {
         actions: [
           IconButton(
             onPressed: () {
-              Navigator.of(context).pushNamed(newNoteRoute);
+              Navigator.of(context).pushNamed(createUpdateNoteRoute);
             },
             icon: const Icon(Icons.add),
           ),
@@ -85,6 +86,12 @@ class _NotesViewState extends State<NotesView> {
                           notes: allNotes,
                           onDeleteNote: (note) async {
                             await _notesService.deleteNote(id: note.id);
+                          },
+                          onTap: (note) {
+                            Navigator.of(context).pushNamed(
+                              createUpdateNoteRoute,
+                              arguments: note,
+                            );
                           },
                         );
                       } else {

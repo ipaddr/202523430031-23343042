@@ -1,22 +1,24 @@
-// SNAPSHOT COMMIT 32 — Creating New Notes (21:00:16)
-// Salin ke: lib/views/notes/new_note_view.dart
+// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
+// Salin ke: lib/views/notes/create_update_note_view.dart
+// (menggantikan new_note_view.dart — file lama dihapus via `git rm`)
 //
-// Begitu layar dibuka: buat satu note kosong, lalu AUTO-SAVE tiap ketikan lewat
-// listener controller. Note kosong dihapus saat keluar; yang ada isinya
-// disimpan. Tidak ada tombol "Simpan".
+// Satu layar untuk MEMBUAT dan MENGEDIT. Kalau dibuka dengan argument
+// DatabaseNote -> mode edit (isi editor dengan teks lama). Kalau tanpa
+// argument -> buat catatan baru. Auto-save tetap seperti commit 32.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:my_notes/extensions/buildcontext/get_arguments.dart';
 import 'package:my_notes/services/crud/notes_service.dart';
 
-class NewNoteView extends StatefulWidget {
-  const NewNoteView({super.key});
+class CreateUpdateNoteView extends StatefulWidget {
+  const CreateUpdateNoteView({super.key});
 
   @override
-  State<NewNoteView> createState() => _NewNoteViewState();
+  State<CreateUpdateNoteView> createState() => _CreateUpdateNoteViewState();
 }
 
-class _NewNoteViewState extends State<NewNoteView> {
+class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
   DatabaseNote? _note;
   late final NotesService _notesService;
   late final TextEditingController _textController;
@@ -28,7 +30,6 @@ class _NewNoteViewState extends State<NewNoteView> {
     super.initState();
   }
 
-  // Simpan teks ke DB tiap kali berubah.
   void _textControllerListener() async {
     final note = _note;
     if (note == null) {
@@ -43,8 +44,16 @@ class _NewNoteViewState extends State<NewNoteView> {
     _textController.addListener(_textControllerListener);
   }
 
-  // Buat note kosong sekali (kalau belum ada).
-  Future<DatabaseNote> createNewNote() async {
+  // Kalau ada argument DatabaseNote -> edit note itu. Kalau tidak -> buat baru.
+  Future<DatabaseNote> createOrGetExistingNote(BuildContext context) async {
+    final widgetNote = context.getArgument<DatabaseNote>();
+
+    if (widgetNote != null) {
+      _note = widgetNote;
+      _textController.text = widgetNote.text;
+      return widgetNote;
+    }
+
     final existingNote = _note;
     if (existingNote != null) {
       return existingNote;
@@ -52,10 +61,11 @@ class _NewNoteViewState extends State<NewNoteView> {
     final currentUser = FirebaseAuth.instance.currentUser!;
     final email = currentUser.email!;
     final owner = await _notesService.getUser(email: email);
-    return await _notesService.createNote(owner: owner);
+    final newNote = await _notesService.createNote(owner: owner);
+    _note = newNote;
+    return newNote;
   }
 
-  // Kalau keluar tanpa mengetik apa pun, hapus note kosong itu.
   void _deleteNoteIfTextIsEmpty() {
     final note = _note;
     if (_textController.text.isEmpty && note != null) {
@@ -63,7 +73,6 @@ class _NewNoteViewState extends State<NewNoteView> {
     }
   }
 
-  // Kalau ada isi, pastikan tersimpan saat keluar.
   void _saveNoteIfTextNotEmpty() async {
     final note = _note;
     final text = _textController.text;
@@ -85,11 +94,10 @@ class _NewNoteViewState extends State<NewNoteView> {
     return Scaffold(
       appBar: AppBar(title: const Text('Catatan Baru')),
       body: FutureBuilder(
-        future: createNewNote(),
+        future: createOrGetExistingNote(context),
         builder: (context, snapshot) {
           switch (snapshot.connectionState) {
             case ConnectionState.done:
-              _note = snapshot.data as DatabaseNote;
               _setupTextControllerListener();
               return TextField(
                 controller: _textController,

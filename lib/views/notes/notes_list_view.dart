@@ -1,9 +1,8 @@
-// SNAPSHOT COMMIT 34 — Deleting Existing Notes (21:56:04)
+// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
 // Salin ke: lib/views/notes/notes_list_view.dart
 //
-// Perubahan: tiap baris dapat tombol hapus. NotesListView TIDAK menghapus
-// sendiri — ia hanya melapor lewat callback onDeleteNote, supaya widget ini
-// tetap "bodoh" (dumb) & bisa dipakai ulang. Dialog konfirmasi tetap di sini.
+// Perubahan: tambah callback onTap. Tap sebuah baris -> buka editor untuk
+// mengedit catatan itu (navigasi diatur oleh NotesView).
 
 import 'package:flutter/material.dart';
 import 'package:my_notes/services/crud/notes_service.dart';
@@ -14,11 +13,13 @@ typedef NoteCallback = void Function(DatabaseNote note);
 class NotesListView extends StatelessWidget {
   final List<DatabaseNote> notes;
   final NoteCallback onDeleteNote;
+  final NoteCallback onTap;
 
   const NotesListView({
     super.key,
     required this.notes,
     required this.onDeleteNote,
+    required this.onTap,
   });
 
   @override
@@ -28,6 +29,9 @@ class NotesListView extends StatelessWidget {
       itemBuilder: (context, index) {
         final note = notes[index];
         return ListTile(
+          onTap: () {
+            onTap(note);
+          },
           title: Text(
             note.text,
             maxLines: 1,
