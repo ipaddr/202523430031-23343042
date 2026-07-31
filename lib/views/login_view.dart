@@ -1,9 +1,11 @@
-// SNAPSHOT COMMIT 22 — Error Handling in Login View (13:51:17)
+// SNAPSHOT COMMIT 24 — Confirming Identity Before Main UI (14:44:45)
 // Salin ke: lib/views/login_view.dart
 //
-// Perubahan: print() diganti showErrorDialog() supaya error tampil ke user.
-// Ditambah catch (e) generik untuk error di luar FirebaseAuthException.
-// (Sukses login masih langsung ke notesRoute; cek emailVerified baru di commit 24.)
+// Perubahan: setelah login sukses, cek dulu apakah email sudah terverifikasi.
+//   - Terverifikasi  -> notesRoute
+//   - Belum verifikasi -> verifyEmailRoute
+// Ini menutup celah di commit 20-22 yang selalu melempar user ke notes view
+// tanpa peduli status verifikasi email.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -68,10 +70,20 @@ class _LoginViewState extends State<LoginView> {
                   email: email,
                   password: password,
                 );
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  notesRoute,
-                  (route) => false,
-                );
+                final user = FirebaseAuth.instance.currentUser;
+                if (user?.emailVerified ?? false) {
+                  // Email sudah terverifikasi -> masuk notes view.
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                    notesRoute,
+                    (route) => false,
+                  );
+                } else {
+                  // Email belum terverifikasi -> paksa ke layar verifikasi.
+                  Navigator.of(context).pushNamedAndRemoveUntil(
+                    verifyEmailRoute,
+                    (route) => false,
+                  );
+                }
               } on FirebaseAuthException catch (e) {
                 if (e.code == 'user-not-found') {
                   await showErrorDialog(context, 'User tidak ditemukan');
