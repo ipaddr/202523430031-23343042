@@ -1,0 +1,14 @@
+{
+  "@@locale": "en",
+  "appTitle": "My Notes",
+  "login": "Login",
+  "register": "Register",
+  "logout": "Log out",
+  "notesTitle": "Your Notes",
+  "newNote": "New Note",
+  "share": "Share",
+  "forgotPassword": "Forgot password?",
+  "cannotShareEmptyNote": "You cannot share an empty note.",
+  "cancel": "Cancel",
+  "delete": "Delete"
+}

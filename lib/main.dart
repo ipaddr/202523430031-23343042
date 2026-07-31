@@ -1,11 +1,19 @@
-// SNAPSHOT COMMIT 45 — Final Touches Before App Release (29:48:31)
+// SNAPSHOT COMMIT 52 — Localization in Flutter (34:55:19)
 // Salin ke: lib/main.dart
 //
-// Perubahan: tambah cabang AuthStateForgotPassword -> ForgotPasswordView.
+// Perubahan dari Week 4 (commit 45): daftarkan localizationsDelegates &
+// supportedLocales dari AppLocalizations (di-generate gen-l10n). Sisa alur Bloc
+// tidak berubah.
+//
+// CATATAN import AppLocalizations (tergantung versi Flutter):
+//   - Flutter modern (generate ke source): package:my_notes/l10n/app_localizations.dart
+//   - Flutter lama (synthetic package):    package:flutter_gen/gen_l10n/app_localizations.dart
+// Pakai path yang disarankan IDE setelah `flutter gen-l10n`.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_notes/constants/routes.dart';
+import 'package:my_notes/l10n/app_localizations.dart';
 import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
 import 'package:my_notes/services/auth/bloc/auth_event.dart';
 import 'package:my_notes/services/auth/bloc/auth_state.dart';
@@ -23,6 +31,8 @@ void main() {
   runApp(
     MaterialApp(
       title: 'My Notes',
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: BlocProvider<AuthBloc>(
         create: (context) => AuthBloc(FirebaseAuthProvider()),
         child: const HomePage(),

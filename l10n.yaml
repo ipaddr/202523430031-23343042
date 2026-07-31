@@ -1,0 +1,10 @@
+# SNAPSHOT COMMIT 52 — Localization in Flutter (34:55:19)
+# Salin ke: l10n.yaml (root project, sejajar pubspec.yaml)
+#
+# Konfigurasi gen-l10n: dari file .arb di lib/l10n, hasilkan class
+# AppLocalizations (app_localizations.dart). Pastikan pubspec.yaml punya
+# `flutter:` -> `generate: true`.
+
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart

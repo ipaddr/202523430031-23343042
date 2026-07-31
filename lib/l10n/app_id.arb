@@ -1,0 +1,14 @@
+{
+  "@@locale": "id",
+  "appTitle": "Catatan Saya",
+  "login": "Masuk",
+  "register": "Daftar",
+  "logout": "Keluar",
+  "notesTitle": "Catatanmu",
+  "newNote": "Catatan Baru",
+  "share": "Bagikan",
+  "forgotPassword": "Lupa password?",
+  "cannotShareEmptyNote": "Kamu tidak bisa membagikan catatan kosong.",
+  "cancel": "Batal",
+  "delete": "Hapus"
+}
