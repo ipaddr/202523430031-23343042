@@ -1,14 +1,11 @@
-// SNAPSHOT COMMIT 15 — Separating App Initialization (09:53:10)
-// Salin file ini ke: lib/views/register_view.dart
+// SNAPSHOT COMMIT 18 — Link Between Login and Register (11:44:45)
+// Salin ke: lib/views/register_view.dart
 //
-// Perubahan dari commit 14: FutureBuilder + Firebase.initializeApp DIHAPUS.
-// View ini sekarang murni UI + logic register. Init ada di main.dart.
-// Navigasi ke login tetap pakai Navigator.push(MaterialPageRoute(...)).
+// Perubahan: navigasi ke login pakai NAMED ROUTE + pushNamedAndRemoveUntil
+// (import login_view dihapus).
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
-import 'login_view.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -86,10 +83,9 @@ class _RegisterViewState extends State<RegisterView> {
           ),
           TextButton(
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const LoginView(),
-                ),
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                '/login/',
+                (route) => false,
               );
             },
             child: const Text('Sudah punya akun? Login di sini'),

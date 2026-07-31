@@ -1,23 +1,27 @@
-// SNAPSHOT COMMIT 17 — Email Verification View (11:10:34)
+// SNAPSHOT COMMIT 18 — Link Between Login and Register (11:44:45)
 // Salin ke: lib/main.dart
 //
-// Perubahan dari baseline: cabang "user ada tapi belum verifikasi" sekarang
-// mengembalikan VerifyEmailView (bukan placeholder). Ingat: JANGAN push view di
-// dalam builder FutureBuilder — cukup di-return sebagai konten.
+// Perubahan: tambah `routes` map (named route). String route masih hardcode —
+// dipindah ke konstanta di commit 21. home tetap HomePage.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/firebase_options.dart';
 import 'package:my_notes/views/login_view.dart';
+import 'package:my_notes/views/register_view.dart';
 import 'package:my_notes/views/verify_email_view.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(
-    const MaterialApp(
+    MaterialApp(
       title: 'My Notes',
-      home: HomePage(),
+      home: const HomePage(),
+      routes: {
+        '/login/': (context) => const LoginView(),
+        '/register/': (context) => const RegisterView(),
+      },
     ),
   );
 }
