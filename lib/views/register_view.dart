@@ -1,17 +1,13 @@
-// SNAPSHOT COMMIT 26 — Migrating to our Auth Service (15:55:22)
+// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
 // Salin ke: lib/views/register_view.dart
 //
-// Perubahan:
-//   - Hapus import firebase_auth.
-//   - createUserWithEmailAndPassword -> AuthService.firebase().createUser(...)
-//   - user?.sendEmailVerification()  -> AuthService.firebase().sendEmailVerification()
-//   - Tangkap exception KITA (auth_exceptions.dart).
+// Tombol Register -> AuthEventRegister. Tombol "sudah punya akun" ->
+// AuthEventLogOut (kembali ke layar login). Error dialog menyusul di commit 42.
 
 import 'package:flutter/material.dart';
-import 'package:my_notes/constants/routes.dart';
-import 'package:my_notes/services/auth/auth_exceptions.dart';
-import 'package:my_notes/services/auth/auth_service.dart';
-import 'package:my_notes/utilities/show_error_dialog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
+import 'package:my_notes/services/auth/bloc/auth_event.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -63,34 +59,20 @@ class _RegisterViewState extends State<RegisterView> {
             ),
           ),
           TextButton(
-            onPressed: () async {
+            onPressed: () {
               final email = _email.text;
               final password = _password.text;
-              try {
-                await AuthService.firebase().createUser(
-                  email: email,
-                  password: password,
-                );
-                await AuthService.firebase().sendEmailVerification();
-                Navigator.of(context).pushNamed(verifyEmailRoute);
-              } on WeakPasswordAuthException {
-                await showErrorDialog(context, 'Password terlalu lemah');
-              } on EmailAlreadyInUseAuthException {
-                await showErrorDialog(context, 'Email sudah terdaftar');
-              } on InvalidEmailAuthException {
-                await showErrorDialog(context, 'Format email tidak valid');
-              } on GenericAuthException {
-                await showErrorDialog(context, 'Gagal registrasi');
-              }
+              context.read<AuthBloc>().add(
+                    AuthEventRegister(email, password),
+                  );
             },
             child: const Text('Register'),
           ),
           TextButton(
             onPressed: () {
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                loginRoute,
-                (route) => false,
-              );
+              context.read<AuthBloc>().add(
+                    const AuthEventLogOut(),
+                  );
             },
             child: const Text('Sudah punya akun? Login di sini'),
           ),

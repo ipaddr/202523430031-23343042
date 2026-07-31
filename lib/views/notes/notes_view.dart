@@ -1,14 +1,16 @@
-// SNAPSHOT COMMIT 38 — Migrating to our Firestore Service (24:58:08)
+// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Perubahan: NotesService(SQLite) -> FirebaseCloudStorage. Tidak perlu lagi
-// FutureBuilder(getOrCreateUser) — Firestore tidak butuh baris user lokal.
-// Stream langsung difilter per userId (ownerUserId).
+// Perubahan: logout tidak lagi AuthService.logOut() + Navigator, melainkan
+// DISPATCH AuthEventLogOut ke AuthBloc. Sisa (Firestore stream) sama.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_notes/constants/routes.dart';
 import 'package:my_notes/enums/menu_action.dart';
 import 'package:my_notes/services/auth/auth_service.dart';
+import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
+import 'package:my_notes/services/auth/bloc/auth_event.dart';
 import 'package:my_notes/services/cloud/cloud_note.dart';
 import 'package:my_notes/services/cloud/firebase_cloud_storage.dart';
 import 'package:my_notes/views/notes/notes_list_view.dart';
@@ -49,11 +51,9 @@ class _NotesViewState extends State<NotesView> {
                 case MenuAction.logout:
                   final shouldLogout = await showLogOutDialog(context);
                   if (shouldLogout) {
-                    await AuthService.firebase().logOut();
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      loginRoute,
-                      (_) => false,
-                    );
+                    if (context.mounted) {
+                      context.read<AuthBloc>().add(const AuthEventLogOut());
+                    }
                   }
               }
             },

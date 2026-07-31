@@ -1,12 +1,18 @@
-// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
+// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
 // Salin ke: lib/main.dart
 //
-// Perubahan: route newNoteRoute -> createUpdateNoteRoute, dan view-nya jadi
-// CreateUpdateNoteView (menggantikan NewNoteView).
+// Perubahan besar: tidak ada lagi FutureBuilder + named route auth di sini.
+// App dibungkus BlocProvider<AuthBloc>; HomePage memicu AuthEventInitialize dan
+// memilih layar berdasarkan AuthState lewat BlocBuilder. Hanya route catatan
+// (createUpdateNoteRoute) yang tersisa.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:my_notes/constants/routes.dart';
-import 'package:my_notes/services/auth/auth_service.dart';
+import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
+import 'package:my_notes/services/auth/bloc/auth_event.dart';
+import 'package:my_notes/services/auth/bloc/auth_state.dart';
+import 'package:my_notes/services/auth/firebase_auth_provider.dart';
 import 'package:my_notes/views/login_view.dart';
 import 'package:my_notes/views/notes/create_update_note_view.dart';
 import 'package:my_notes/views/notes/notes_view.dart';
@@ -18,12 +24,11 @@ void main() {
   runApp(
     MaterialApp(
       title: 'My Notes',
-      home: const HomePage(),
+      home: BlocProvider<AuthBloc>(
+        create: (context) => AuthBloc(FirebaseAuthProvider()),
+        child: const HomePage(),
+      ),
       routes: {
-        loginRoute: (context) => const LoginView(),
-        registerRoute: (context) => const RegisterView(),
-        notesRoute: (context) => const NotesView(),
-        verifyEmailRoute: (context) => const VerifyEmailView(),
         createUpdateNoteRoute: (context) => const CreateUpdateNoteView(),
       },
     ),
@@ -35,23 +40,21 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: AuthService.firebase().initialize(),
-      builder: (context, snapshot) {
-        switch (snapshot.connectionState) {
-          case ConnectionState.done:
-            final user = AuthService.firebase().currentUser;
-            if (user == null) {
-              return const LoginView();
-            }
-            if (user.isEmailVerified) {
-              return const NotesView();
-            }
-            return const VerifyEmailView();
-          default:
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
+    context.read<AuthBloc>().add(const AuthEventInitialize());
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        if (state is AuthStateLoggedIn) {
+          return const NotesView();
+        } else if (state is AuthStateNeedsVerification) {
+          return const VerifyEmailView();
+        } else if (state is AuthStateLoggedOut) {
+          return const LoginView();
+        } else if (state is AuthStateRegistering) {
+          return const RegisterView();
+        } else {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
       },
     );

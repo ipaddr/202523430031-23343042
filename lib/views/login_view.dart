@@ -1,17 +1,13 @@
-// SNAPSHOT COMMIT 26 — Migrating to our Auth Service (15:55:22)
+// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
 // Salin ke: lib/views/login_view.dart
 //
-// Perubahan:
-//   - Hapus import firebase_auth.
-//   - signInWithEmailAndPassword -> AuthService.firebase().logIn(...)
-//   - Tangkap exception KITA (auth_exceptions.dart), bukan FirebaseAuthException.
-//   - user.emailVerified -> user.isEmailVerified
+// View jadi "tipis": tidak ada lagi AuthService, Navigator, atau try/catch.
+// Tombol hanya DISPATCH event ke AuthBloc. Error dialog belum ada (commit 42).
 
 import 'package:flutter/material.dart';
-import 'package:my_notes/constants/routes.dart';
-import 'package:my_notes/services/auth/auth_exceptions.dart';
-import 'package:my_notes/services/auth/auth_service.dart';
-import 'package:my_notes/utilities/show_error_dialog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
+import 'package:my_notes/services/auth/bloc/auth_event.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -63,44 +59,20 @@ class _LoginViewState extends State<LoginView> {
             ),
           ),
           TextButton(
-            onPressed: () async {
+            onPressed: () {
               final email = _email.text;
               final password = _password.text;
-              try {
-                await AuthService.firebase().logIn(
-                  email: email,
-                  password: password,
-                );
-                final user = AuthService.firebase().currentUser;
-                if (user?.isEmailVerified ?? false) {
-                  // Email sudah terverifikasi -> masuk notes view.
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                    notesRoute,
-                    (route) => false,
+              context.read<AuthBloc>().add(
+                    AuthEventLogIn(email, password),
                   );
-                } else {
-                  // Email belum terverifikasi -> paksa ke layar verifikasi.
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                    verifyEmailRoute,
-                    (route) => false,
-                  );
-                }
-              } on UserNotFoundAuthException {
-                await showErrorDialog(context, 'User tidak ditemukan');
-              } on WrongPasswordAuthException {
-                await showErrorDialog(context, 'Password salah');
-              } on GenericAuthException {
-                await showErrorDialog(context, 'Terjadi kesalahan saat login');
-              }
             },
             child: const Text('Login'),
           ),
           TextButton(
             onPressed: () {
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                registerRoute,
-                (route) => false,
-              );
+              context.read<AuthBloc>().add(
+                    const AuthEventShouldRegister(),
+                  );
             },
             child: const Text('Belum punya akun? Register di sini'),
           ),

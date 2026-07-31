@@ -1,12 +1,13 @@
-// SNAPSHOT COMMIT 26 — Migrating to our Auth Service (15:55:22)
+// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
 // Salin ke: lib/views/verify_email_view.dart
 //
-// Perubahan:
-//   - Hapus import firebase_auth.
-//   - currentUser?.sendEmailVerification() -> AuthService.firebase().sendEmailVerification()
+// Kirim email verifikasi -> AuthEventSendEmailVerification.
+// "Kembali/ganti akun" -> AuthEventLogOut.
 
 import 'package:flutter/material.dart';
-import 'package:my_notes/services/auth/auth_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
+import 'package:my_notes/services/auth/bloc/auth_event.dart';
 
 class VerifyEmailView extends StatefulWidget {
   const VerifyEmailView({super.key});
@@ -26,10 +27,20 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
           const Text('Silakan buka email itu untuk memverifikasi akun.'),
           const Text('Belum menerima email? Tekan tombol di bawah.'),
           TextButton(
-            onPressed: () async {
-              await AuthService.firebase().sendEmailVerification();
+            onPressed: () {
+              context.read<AuthBloc>().add(
+                    const AuthEventSendEmailVerification(),
+                  );
             },
             child: const Text('Kirim email verifikasi'),
+          ),
+          TextButton(
+            onPressed: () {
+              context.read<AuthBloc>().add(
+                    const AuthEventLogOut(),
+                  );
+            },
+            child: const Text('Kembali / ganti akun'),
           ),
         ],
       ),
