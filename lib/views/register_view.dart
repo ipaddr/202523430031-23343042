@@ -1,11 +1,16 @@
-// SNAPSHOT COMMIT 21 — Cleaning Up our Routes (13:36:43)
+// SNAPSHOT COMMIT 23 — Error Handling in Register View (14:16:21)
 // Salin ke: lib/views/register_view.dart
 //
-// Perubahan: string route diganti konstanta (loginRoute).
+// Perubahan:
+//   - print() diganti showErrorDialog() untuk tiap error register.
+//   - Setelah register sukses: kirim email verifikasi lalu arahkan ke
+//     verifyEmailRoute. Pakai pushNamed (BUKAN removeUntil) supaya tombol
+//     back masih bisa balik ke register kalau perlu.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/constants/routes.dart';
+import 'package:my_notes/utilities/show_error_dialog.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});
@@ -61,22 +66,25 @@ class _RegisterViewState extends State<RegisterView> {
               final email = _email.text;
               final password = _password.text;
               try {
-                final userCredential = await FirebaseAuth.instance
-                    .createUserWithEmailAndPassword(
+                await FirebaseAuth.instance.createUserWithEmailAndPassword(
                   email: email,
                   password: password,
                 );
-                print(userCredential);
+                final user = FirebaseAuth.instance.currentUser;
+                await user?.sendEmailVerification();
+                Navigator.of(context).pushNamed(verifyEmailRoute);
               } on FirebaseAuthException catch (e) {
                 if (e.code == 'weak-password') {
-                  print('Password terlalu lemah');
+                  await showErrorDialog(context, 'Password terlalu lemah');
                 } else if (e.code == 'email-already-in-use') {
-                  print('Email sudah terdaftar');
+                  await showErrorDialog(context, 'Email sudah terdaftar');
                 } else if (e.code == 'invalid-email') {
-                  print('Format email tidak valid');
+                  await showErrorDialog(context, 'Format email tidak valid');
                 } else {
-                  print('Terjadi kesalahan: ${e.code}');
+                  await showErrorDialog(context, 'Error: ${e.code}');
                 }
+              } catch (e) {
+                await showErrorDialog(context, 'Error: ${e.toString()}');
               }
             },
             child: const Text('Register'),
