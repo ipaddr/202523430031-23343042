@@ -1,17 +1,22 @@
-// SNAPSHOT COMMIT 38 — Migrating to our Firestore Service (24:58:08)
+// SNAPSHOT COMMIT 39 — Sharing Notes (25:22:35)
 // Salin ke: lib/views/notes/create_update_note_view.dart
 //
-// Perubahan: NotesService(SQLite)/DatabaseNote -> FirebaseCloudStorage/CloudNote.
-//   - createNote(owner:) -> createNewNote(ownerUserId:)
-//   - updateNote(note:, text:) -> updateNote(documentId:, text:)
-//   - deleteNote(id:) -> deleteNote(documentId:)
-//   - argument route bertipe CloudNote.
+// Perubahan: tambah tombol share di AppBar (pakai share_plus). Catatan kosong
+// tidak bisa dibagikan -> tampilkan dialog peringatan.
+//
+// CATATAN API: di video Vandad memakai `Share.share(text)`. Di share_plus versi
+// terbaru method statis itu sudah DEPRECATED; API sekarang:
+//   SharePlus.instance.share(ShareParams(text: text));
+// Kode di bawah sudah memakai API baru agar tetap kompilasi.
+//
+// Sebelum pakai: flutter pub add share_plus
 
 import 'package:flutter/material.dart';
 import 'package:my_notes/extensions/buildcontext/get_arguments.dart';
 import 'package:my_notes/services/auth/auth_service.dart';
 import 'package:my_notes/services/cloud/cloud_note.dart';
 import 'package:my_notes/services/cloud/firebase_cloud_storage.dart';
+import 'package:share_plus/share_plus.dart';
 
 class CreateUpdateNoteView extends StatefulWidget {
   const CreateUpdateNoteView({super.key});
@@ -98,7 +103,22 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Catatan Baru')),
+      appBar: AppBar(
+        title: const Text('Catatan Baru'),
+        actions: [
+          IconButton(
+            onPressed: () async {
+              final text = _textController.text;
+              if (_note == null || text.isEmpty) {
+                await showCannotShareEmptyNoteDialog(context);
+              } else {
+                await SharePlus.instance.share(ShareParams(text: text));
+              }
+            },
+            icon: const Icon(Icons.share),
+          ),
+        ],
+      ),
       body: FutureBuilder(
         future: createOrGetExistingNote(context),
         builder: (context, snapshot) {
@@ -120,4 +140,23 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
       ),
     );
   }
+}
+
+// Dialog kalau user coba membagikan catatan kosong.
+Future<void> showCannotShareEmptyNoteDialog(BuildContext context) {
+  return showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text('Berbagi'),
+        content: const Text('Kamu tidak bisa membagikan catatan kosong.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      );
+    },
+  );
 }
