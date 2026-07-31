@@ -1,8 +1,7 @@
-// SNAPSHOT COMMIT 42 — Handling Auth Bloc Exceptions (27:31:17)
+// SNAPSHOT COMMIT 43 — Moving to Bloc for Routing and Dialogs (28:52:45)
 // Salin ke: lib/views/register_view.dart
 //
-// Perubahan: BlocListener menampilkan error dialog saat AuthStateRegistering
-// membawa exception (password lemah, email dipakai, dll).
+// Perubahan: import error dialog pindah ke utilities/dialogs/error_dialog.dart.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +9,7 @@ import 'package:my_notes/services/auth/auth_exceptions.dart';
 import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
 import 'package:my_notes/services/auth/bloc/auth_event.dart';
 import 'package:my_notes/services/auth/bloc/auth_state.dart';
-import 'package:my_notes/utilities/show_error_dialog.dart';
+import 'package:my_notes/utilities/dialogs/error_dialog.dart';
 
 class RegisterView extends StatefulWidget {
   const RegisterView({super.key});

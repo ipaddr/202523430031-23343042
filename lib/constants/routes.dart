@@ -1,11 +1,8 @@
-// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
+// SNAPSHOT COMMIT 43 — Moving to Bloc for Routing and Dialogs (28:52:45)
 // Salin ke: lib/constants/routes.dart
 //
-// Perubahan: newNoteRoute -> createUpdateNoteRoute (karena view-nya kini
-// menangani buat & edit sekaligus).
+// Perubahan: route auth (login/register/notes/verify) DIHAPUS — perpindahan
+// layar auth kini ditentukan oleh AuthState, bukan named route. Yang tersisa
+// hanya route untuk membuka editor catatan.
 
-const loginRoute = '/login/';
-const registerRoute = '/register/';
-const notesRoute = '/notes/';
-const verifyEmailRoute = '/verify-email/';
 const createUpdateNoteRoute = '/notes/create-update-note/';

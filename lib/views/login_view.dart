@@ -1,8 +1,8 @@
-// SNAPSHOT COMMIT 42 — Handling Auth Bloc Exceptions (27:31:17)
+// SNAPSHOT COMMIT 43 — Moving to Bloc for Routing and Dialogs (28:52:45)
 // Salin ke: lib/views/login_view.dart
 //
-// Perubahan: bungkus dengan BlocListener. Saat state jadi AuthStateLoggedOut
-// dengan exception, tampilkan error dialog sesuai jenis exception-nya.
+// Perubahan: import error dialog pindah dari utilities/show_error_dialog.dart
+// ke utilities/dialogs/error_dialog.dart (fungsi showErrorDialog sama).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +10,7 @@ import 'package:my_notes/services/auth/auth_exceptions.dart';
 import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
 import 'package:my_notes/services/auth/bloc/auth_event.dart';
 import 'package:my_notes/services/auth/bloc/auth_state.dart';
-import 'package:my_notes/utilities/show_error_dialog.dart';
+import 'package:my_notes/utilities/dialogs/error_dialog.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});

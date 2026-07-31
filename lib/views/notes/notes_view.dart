@@ -1,8 +1,8 @@
-// SNAPSHOT COMMIT 41 — Converting our Auth Process to Bloc (26:24:31)
+// SNAPSHOT COMMIT 43 — Moving to Bloc for Routing and Dialogs (28:52:45)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Perubahan: logout tidak lagi AuthService.logOut() + Navigator, melainkan
-// DISPATCH AuthEventLogOut ke AuthBloc. Sisa (Firestore stream) sama.
+// Perubahan: showLogOutDialog tidak lagi didefinisikan inline di sini —
+// dipindah ke utilities/dialogs/logout_dialog.dart (dibangun dari generic).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +13,7 @@ import 'package:my_notes/services/auth/bloc/auth_bloc.dart';
 import 'package:my_notes/services/auth/bloc/auth_event.dart';
 import 'package:my_notes/services/cloud/cloud_note.dart';
 import 'package:my_notes/services/cloud/firebase_cloud_storage.dart';
+import 'package:my_notes/utilities/dialogs/logout_dialog.dart';
 import 'package:my_notes/views/notes/notes_list_view.dart';
 
 class NotesView extends StatefulWidget {
@@ -100,26 +101,4 @@ class _NotesViewState extends State<NotesView> {
       ),
     );
   }
-}
-
-Future<bool> showLogOutDialog(BuildContext context) {
-  return showDialog<bool>(
-    context: context,
-    builder: (context) {
-      return AlertDialog(
-        title: const Text('Log out'),
-        content: const Text('Yakin mau logout dari aplikasi?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Log out'),
-          ),
-        ],
-      );
-    },
-  ).then((value) => value ?? false);
 }
