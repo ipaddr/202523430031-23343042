@@ -1,11 +1,14 @@
-// SNAPSHOT COMMIT 21 — Cleaning Up our Routes (13:36:43)
+// SNAPSHOT COMMIT 22 — Error Handling in Login View (13:51:17)
 // Salin ke: lib/views/login_view.dart
 //
-// Perubahan: string route diganti konstanta (notesRoute, registerRoute).
+// Perubahan: print() diganti showErrorDialog() supaya error tampil ke user.
+// Ditambah catch (e) generik untuk error di luar FirebaseAuthException.
+// (Sukses login masih langsung ke notesRoute; cek emailVerified baru di commit 24.)
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/constants/routes.dart';
+import 'package:my_notes/utilities/show_error_dialog.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -71,12 +74,14 @@ class _LoginViewState extends State<LoginView> {
                 );
               } on FirebaseAuthException catch (e) {
                 if (e.code == 'user-not-found') {
-                  print('User tidak ditemukan');
+                  await showErrorDialog(context, 'User tidak ditemukan');
                 } else if (e.code == 'wrong-password') {
-                  print('Password salah');
+                  await showErrorDialog(context, 'Password salah');
                 } else {
-                  print('Terjadi kesalahan: ${e.code}');
+                  await showErrorDialog(context, 'Error: ${e.code}');
                 }
+              } catch (e) {
+                await showErrorDialog(context, 'Error: ${e.toString()}');
               }
             },
             child: const Text('Login'),
