@@ -1,15 +1,17 @@
-// SNAPSHOT COMMIT 26 — Migrating to our Auth Service (15:55:22)
+// SNAPSHOT COMMIT 30 — Preparing Notes View to Read All Notes (20:04:32)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Perubahan:
-//   - Hapus import firebase_auth.
-//   - FirebaseAuth.instance.signOut() -> AuthService.firebase().logOut()
-// Dialog konfirmasi logout (showLogOutDialog) tetap sama seperti commit 19/21.
+// Notes view kini membaca data lewat FutureBuilder(getOrCreateUser) +
+// StreamBuilder(allNotes). Email user SEMENTARA diambil dari FirebaseAuth
+// (diformalkan lewat AuthUser di commit 36). Daftar catatan sungguhan baru
+// ditampilkan di commit 33 — di sini masih placeholder teks.
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/constants/routes.dart';
 import 'package:my_notes/enums/menu_action.dart';
 import 'package:my_notes/services/auth/auth_service.dart';
+import 'package:my_notes/services/crud/notes_service.dart';
 
 class NotesView extends StatefulWidget {
   const NotesView({super.key});
@@ -19,11 +21,21 @@ class NotesView extends StatefulWidget {
 }
 
 class _NotesViewState extends State<NotesView> {
+  late final NotesService _notesService;
+
+  String get userEmail => FirebaseAuth.instance.currentUser!.email!;
+
+  @override
+  void initState() {
+    _notesService = NotesService();
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notes'),
+        title: const Text('Catatan Kamu'),
         actions: [
           PopupMenuButton<MenuAction>(
             onSelected: (value) async {
@@ -50,7 +62,28 @@ class _NotesViewState extends State<NotesView> {
           ),
         ],
       ),
-      body: const Center(child: Text('Ini catatan-catatanmu')),
+      body: FutureBuilder(
+        future: _notesService.getOrCreateUser(email: userEmail),
+        builder: (context, snapshot) {
+          switch (snapshot.connectionState) {
+            case ConnectionState.done:
+              return StreamBuilder(
+                stream: _notesService.allNotes,
+                builder: (context, snapshot) {
+                  switch (snapshot.connectionState) {
+                    case ConnectionState.waiting:
+                    case ConnectionState.active:
+                      return const Text('Menunggu semua catatan...');
+                    default:
+                      return const Center(child: CircularProgressIndicator());
+                  }
+                },
+              );
+            default:
+              return const Center(child: CircularProgressIndicator());
+          }
+        },
+      ),
     );
   }
 }
