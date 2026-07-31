@@ -1,8 +1,8 @@
-// SNAPSHOT COMMIT 18 — Link Between Login and Register (11:44:45)
+// SNAPSHOT COMMIT 20 — Go From Login to Notes View (13:13:46)
 // Salin ke: lib/views/login_view.dart
 //
-// Perubahan: navigasi ke register pakai NAMED ROUTE + pushNamedAndRemoveUntil
-// (tidak lagi push(MaterialPageRoute), jadi import register_view dihapus).
+// Perubahan: setelah signIn sukses (tidak ada exception), arahkan ke '/notes/'.
+// Catatan: di sini BELUM cek emailVerified, diperbaiki di commit 24.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -65,6 +65,9 @@ class _LoginViewState extends State<LoginView> {
                   email: email,
                   password: password,
                 );
+                Navigator.of(
+                  context,
+                ).pushNamedAndRemoveUntil('/notes/', (route) => false);
               } on FirebaseAuthException catch (e) {
                 if (e.code == 'user-not-found') {
                   print('User tidak ditemukan');
@@ -79,10 +82,9 @@ class _LoginViewState extends State<LoginView> {
           ),
           TextButton(
             onPressed: () {
-              Navigator.of(context).pushNamedAndRemoveUntil(
-                '/register/',
-                (route) => false,
-              );
+              Navigator.of(
+                context,
+              ).pushNamedAndRemoveUntil('/register/', (route) => false);
             },
             child: const Text('Belum punya akun? Register di sini'),
           ),

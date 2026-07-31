@@ -1,8 +1,8 @@
-// SNAPSHOT COMMIT 19 — Logout View (12:18:01)
+// SNAPSHOT COMMIT 20 — Go From Login to Notes View (13:13:46)
 // Salin ke: lib/main.dart
 //
-// Perubahan: cabang "email terverifikasi" sekarang mengembalikan NotesView
-// (bukan placeholder text).
+// Perubahan: tambah route '/notes/' ke routes map supaya LoginView bisa
+// mengarahkan ke NotesView setelah login sukses.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -22,6 +22,7 @@ void main() {
       routes: {
         '/login/': (context) => const LoginView(),
         '/register/': (context) => const RegisterView(),
+        '/notes/': (context) => const NotesView(),
       },
     ),
   );
