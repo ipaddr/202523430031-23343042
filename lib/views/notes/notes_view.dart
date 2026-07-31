@@ -1,7 +1,8 @@
-// SNAPSHOT COMMIT 31 — Preparing to Create New Notes (20:39:21)
+// SNAPSHOT COMMIT 33 — Displaying Notes in Notes View (21:35:42)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Perubahan: tambah IconButton '+' di AppBar yang menuju newNoteRoute.
+// Perubahan: StreamBuilder kini merender NotesListView saat ada data, bukan
+// placeholder teks lagi.
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:my_notes/constants/routes.dart';
 import 'package:my_notes/enums/menu_action.dart';
 import 'package:my_notes/services/auth/auth_service.dart';
 import 'package:my_notes/services/crud/notes_service.dart';
+import 'package:my_notes/views/notes/notes_list_view.dart';
 
 class NotesView extends StatefulWidget {
   const NotesView({super.key});
@@ -76,7 +78,14 @@ class _NotesViewState extends State<NotesView> {
                   switch (snapshot.connectionState) {
                     case ConnectionState.waiting:
                     case ConnectionState.active:
-                      return const Text('Menunggu semua catatan...');
+                      if (snapshot.hasData) {
+                        final allNotes = snapshot.data as List<DatabaseNote>;
+                        return NotesListView(notes: allNotes);
+                      } else {
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      }
                     default:
                       return const Center(child: CircularProgressIndicator());
                   }
