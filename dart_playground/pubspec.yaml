@@ -1,0 +1,7 @@
+name: dart_playground
+description: Sandbox latihan Dart untuk commit 4-8 (chapter Dart di video).
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=2.17.0 <4.0.0"
