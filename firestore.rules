@@ -1,0 +1,27 @@
+// SNAPSHOT COMMIT 50 — Fixing Firebase Security Rules (33:20:31)
+// Salin ke: firestore.rules (root project), lalu terapkan:
+//   firebase deploy --only firestore:rules
+// atau tempel di Console Firebase > Firestore Database > Rules > Publish.
+//
+// Aturan: user hanya boleh baca/tulis catatan MILIKNYA (field user_id cocok
+// dengan UID login). Cocokkan dengan CloudNote.ownerUserId (field 'user_id').
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /notes/{noteId} {
+      // Baca & hapus: hanya pemilik dokumen.
+      allow read, delete: if request.auth != null
+        && resource.data.user_id == request.auth.uid;
+
+      // Buat: dokumen baru harus menandai dirinya milik si pembuat.
+      allow create: if request.auth != null
+        && request.resource.data.user_id == request.auth.uid;
+
+      // Update: pemilik lama & pemilik baru sama-sama user ini.
+      allow update: if request.auth != null
+        && resource.data.user_id == request.auth.uid
+        && request.resource.data.user_id == request.auth.uid;
+    }
+  }
+}
