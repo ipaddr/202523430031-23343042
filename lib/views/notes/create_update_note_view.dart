@@ -1,14 +1,12 @@
-// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
+// SNAPSHOT COMMIT 36 — Protecting NotesService with Current User (23:14:12)
 // Salin ke: lib/views/notes/create_update_note_view.dart
-// (menggantikan new_note_view.dart — file lama dihapus via `git rm`)
 //
-// Satu layar untuk MEMBUAT dan MENGEDIT. Kalau dibuka dengan argument
-// DatabaseNote -> mode edit (isi editor dengan teks lama). Kalau tanpa
-// argument -> buat catatan baru. Auto-save tetap seperti commit 32.
+// Perubahan: user diambil dari AuthService (bukan FirebaseAuth langsung).
+// Import firebase_auth dihapus.
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/extensions/buildcontext/get_arguments.dart';
+import 'package:my_notes/services/auth/auth_service.dart';
 import 'package:my_notes/services/crud/notes_service.dart';
 
 class CreateUpdateNoteView extends StatefulWidget {
@@ -44,7 +42,6 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
     _textController.addListener(_textControllerListener);
   }
 
-  // Kalau ada argument DatabaseNote -> edit note itu. Kalau tidak -> buat baru.
   Future<DatabaseNote> createOrGetExistingNote(BuildContext context) async {
     final widgetNote = context.getArgument<DatabaseNote>();
 
@@ -58,8 +55,8 @@ class _CreateUpdateNoteViewState extends State<CreateUpdateNoteView> {
     if (existingNote != null) {
       return existingNote;
     }
-    final currentUser = FirebaseAuth.instance.currentUser!;
-    final email = currentUser.email!;
+    final currentUser = AuthService.firebase().currentUser!;
+    final email = currentUser.email;
     final owner = await _notesService.getUser(email: email);
     final newNote = await _notesService.createNote(owner: owner);
     _note = newNote;

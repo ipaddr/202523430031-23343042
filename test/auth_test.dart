@@ -1,13 +1,11 @@
-// SNAPSHOT COMMIT 27 — Unit Testing our AuthService (16:33:41)
+// SNAPSHOT COMMIT 36 — Protecting NotesService with Current User (23:14:12)
 // Salin ke: test/auth_test.dart
 //
-// Inti pelajaran testing: karena view bicara ke AuthProvider (bukan Firebase
-// langsung), kita bisa bikin MockAuthProvider palsu yang perilakunya kita atur
-// sendiri, lalu menguji logika tanpa perlu menyalakan Firebase sungguhan.
+// Perubahan dari Week 2 commit 27: constructor AuthUser sekarang butuh `id` &
+// `email`, jadi MockAuthProvider ikut diperbarui saat membuat AuthUser di
+// logIn() dan sendEmailVerification(). Sisa test tidak berubah.
 //
-// Jalankan: flutter test
-// Kalau `flutter test` mengeluh package `test` belum ada, tambahkan dulu:
-//   flutter pub add dev:test
+// Jalankan: flutter test  (kalau protes package test: `flutter pub add dev:test`)
 
 import 'package:my_notes/services/auth/auth_exceptions.dart';
 import 'package:my_notes/services/auth/auth_provider.dart';
@@ -95,9 +93,6 @@ void main() {
 
 class NotInitializedException implements Exception {}
 
-// Provider palsu untuk testing: menyimpan state di memori, tidak menyentuh
-// Firebase sama sekali. Ia mengikuti kontrak AuthProvider yang sama seperti
-// FirebaseAuthProvider, jadi AuthService bisa memakainya tanpa tahu bedanya.
 class MockAuthProvider implements AuthProvider {
   AuthUser? _user;
   var _isInitialized = false;
@@ -120,7 +115,11 @@ class MockAuthProvider implements AuthProvider {
     if (!isInitialized) throw NotInitializedException();
     if (email == 'foo@bar.com') throw UserNotFoundAuthException();
     if (password == 'foobar') throw WrongPasswordAuthException();
-    const user = AuthUser(isEmailVerified: false);
+    const user = AuthUser(
+      isEmailVerified: false,
+      id: 'my_id',
+      email: 'foo@bar.com',
+    );
     _user = user;
     return Future.value(user);
   }
@@ -151,7 +150,11 @@ class MockAuthProvider implements AuthProvider {
     if (!isInitialized) throw NotInitializedException();
     final user = _user;
     if (user == null) throw UserNotLoggedInAuthException();
-    const newUser = AuthUser(isEmailVerified: true);
+    const newUser = AuthUser(
+      isEmailVerified: true,
+      id: 'my_id',
+      email: 'foo@bar.com',
+    );
     _user = newUser;
   }
 }

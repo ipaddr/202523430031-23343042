@@ -1,12 +1,9 @@
-// SNAPSHOT COMMIT 35 — Updating Existing Notes (22:40:46)
+// SNAPSHOT COMMIT 36 — Protecting NotesService with Current User (23:14:12)
 // Salin ke: lib/views/notes/notes_view.dart
 //
-// Perubahan:
-//   - Tombol '+' & tap baris kini menuju createUpdateNoteRoute.
-//   - Tap baris mengirim note sebagai `arguments` (mode edit); tombol '+'
-//     tanpa argument (mode buat baru).
+// Perubahan: email user diambil dari AuthService (bukan FirebaseAuth langsung).
+// Import firebase_auth dihapus — identitas mengalir lewat AuthUser.
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:my_notes/constants/routes.dart';
 import 'package:my_notes/enums/menu_action.dart';
@@ -24,7 +21,7 @@ class NotesView extends StatefulWidget {
 class _NotesViewState extends State<NotesView> {
   late final NotesService _notesService;
 
-  String get userEmail => FirebaseAuth.instance.currentUser!.email!;
+  String get userEmail => AuthService.firebase().currentUser!.email;
 
   @override
   void initState() {
