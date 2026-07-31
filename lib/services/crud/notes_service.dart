@@ -1,16 +1,15 @@
-// SNAPSHOT COMMIT 28 — CRUD Local Storage (17:43:42)
+// SNAPSHOT COMMIT 29 — Working with Streams in Notes Service (19:30:57)
 // Salin ke: lib/services/crud/notes_service.dart
 //
-// NotesService versi DASAR: buka/tutup DB + CRUD user & note pakai SQLite.
-// BELUM ada Stream / singleton / cache in-memory — itu semua ditambahkan di
-// Week 3 commit 29 ("Working with Streams in Notes Service").
-//
-// Sebelum pakai file ini jalankan:  flutter pub add sqflite path_provider path
-//
-// Catatan alur: DB harus dibuka manual dulu (panggil open()) sebelum operasi
-// CRUD. Tiap method memanggil _getDatabaseOrThrow() yang melempar
-// DatabaseIsNotOpenException kalau DB belum dibuka. File `notes.db` sudah
-// di-ignore lewat .gitignore (`*.db`).
+// Upgrade dari versi dasar (Week 2 commit 28) jadi REAKTIF:
+//   - singleton (satu instance untuk seluruh app)
+//   - StreamController.broadcast() + cache _notes + getter allNotes
+//   - _cacheNotes() dipanggil di open()
+//   - _ensureDbIsOpen() di tiap method publik (DB auto-buka)
+//   - tiap operasi CRUD meng-update cache lalu mendorongnya ke stream
+// Sehingga StreamBuilder di UI otomatis ter-refresh saat data berubah.
+
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:my_notes/services/crud/crud_exceptions.dart';
@@ -21,9 +20,45 @@ import 'package:sqflite/sqflite.dart';
 class NotesService {
   Database? _db;
 
+  List<DatabaseNote> _notes = [];
+
+  // Singleton: satu instance NotesService untuk seluruh aplikasi.
+  static final NotesService _shared = NotesService._sharedInstance();
+  NotesService._sharedInstance() {
+    // Stream controller dibuat sekali; saat ada listener baru, langsung
+    // diberi isi cache terakhir.
+    _notesStreamController = StreamController<List<DatabaseNote>>.broadcast(
+      onListen: () {
+        _notesStreamController.sink.add(_notes);
+      },
+    );
+  }
+  factory NotesService() => _shared;
+
+  late final StreamController<List<DatabaseNote>> _notesStreamController;
+
+  Stream<List<DatabaseNote>> get allNotes => _notesStreamController.stream;
+
+  Future<DatabaseUser> getOrCreateUser({required String email}) async {
+    try {
+      return await getUser(email: email);
+    } on CouldNotFindUserException {
+      return await createUser(email: email);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<void> _cacheNotes() async {
+    final allNotes = await getAllNotes();
+    _notes = allNotes.toList();
+    _notesStreamController.add(_notes);
+  }
+
   // ---------- CRUD NOTE ----------
 
   Future<DatabaseNote> createNote({required DatabaseUser owner}) async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
 
     // Pastikan owner benar-benar ada di DB dengan id yang sama.
@@ -39,15 +74,21 @@ class NotesService {
       isSyncedWithCloudColumn: 1,
     });
 
-    return DatabaseNote(
+    final note = DatabaseNote(
       id: noteId,
       userId: owner.id,
       text: text,
       isSyncedWithCloud: true,
     );
+
+    _notes.add(note);
+    _notesStreamController.add(_notes);
+
+    return note;
   }
 
   Future<DatabaseNote> getNote({required int id}) async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
     final notes = await db.query(
       noteTable,
@@ -58,11 +99,17 @@ class NotesService {
     if (notes.isEmpty) {
       throw CouldNotFindNoteException();
     } else {
-      return DatabaseNote.fromRow(notes.first);
+      final note = DatabaseNote.fromRow(notes.first);
+      // Segarkan cache untuk note ini.
+      _notes.removeWhere((note) => note.id == id);
+      _notes.add(note);
+      _notesStreamController.add(_notes);
+      return note;
     }
   }
 
   Future<Iterable<DatabaseNote>> getAllNotes() async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
     final notes = await db.query(noteTable);
     return notes.map((noteRow) => DatabaseNote.fromRow(noteRow));
@@ -72,6 +119,7 @@ class NotesService {
     required DatabaseNote note,
     required String text,
   }) async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
 
     // Pastikan note-nya ada dulu.
@@ -90,11 +138,16 @@ class NotesService {
     if (updatesCount == 0) {
       throw CouldNotUpdateNoteException();
     } else {
-      return await getNote(id: note.id);
+      final updatedNote = await getNote(id: note.id);
+      _notes.removeWhere((note) => note.id == updatedNote.id);
+      _notes.add(updatedNote);
+      _notesStreamController.add(_notes);
+      return updatedNote;
     }
   }
 
   Future<void> deleteNote({required int id}) async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
     final deletedCount = await db.delete(
       noteTable,
@@ -103,17 +156,25 @@ class NotesService {
     );
     if (deletedCount == 0) {
       throw CouldNotDeleteNoteException();
+    } else {
+      _notes.removeWhere((note) => note.id == id);
+      _notesStreamController.add(_notes);
     }
   }
 
   Future<int> deleteAllNotes() async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
-    return await db.delete(noteTable);
+    final numberOfDeletions = await db.delete(noteTable);
+    _notes = [];
+    _notesStreamController.add(_notes);
+    return numberOfDeletions;
   }
 
   // ---------- CRUD USER ----------
 
   Future<DatabaseUser> getUser({required String email}) async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
     final results = await db.query(
       userTable,
@@ -129,6 +190,7 @@ class NotesService {
   }
 
   Future<DatabaseUser> createUser({required String email}) async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
     final results = await db.query(
       userTable,
@@ -150,18 +212,8 @@ class NotesService {
     );
   }
 
-  // Ambil user; kalau belum ada, buat baru. Praktis dipakai saat login pertama.
-  Future<DatabaseUser> getOrCreateUser({required String email}) async {
-    try {
-      return await getUser(email: email);
-    } on CouldNotFindUserException {
-      return await createUser(email: email);
-    } catch (e) {
-      rethrow;
-    }
-  }
-
   Future<void> deleteUser({required String email}) async {
+    await _ensureDbIsOpen();
     final db = _getDatabaseOrThrow();
     final deletedCount = await db.delete(
       userTable,
@@ -184,6 +236,14 @@ class NotesService {
     }
   }
 
+  Future<void> _ensureDbIsOpen() async {
+    try {
+      await open();
+    } on DatabaseAlreadyOpenException {
+      // DB sudah terbuka, aman diabaikan.
+    }
+  }
+
   Future<void> open() async {
     if (_db != null) {
       throw DatabaseAlreadyOpenException();
@@ -197,6 +257,9 @@ class NotesService {
       // Buat tabel kalau belum ada.
       await db.execute(createUserTable);
       await db.execute(createNoteTable);
+
+      // Muat semua note ke cache in-memory + dorong ke stream.
+      await _cacheNotes();
     } on MissingPlatformDirectoryException {
       throw UnableToGetDocumentsDirectoryException();
     }
@@ -231,7 +294,6 @@ class DatabaseUser {
   @override
   String toString() => 'User, ID = $id, email = $email';
 
-  // Dua user dianggap sama kalau id-nya sama.
   @override
   bool operator ==(covariant DatabaseUser other) => id == other.id;
 
